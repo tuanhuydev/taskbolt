@@ -28,7 +28,7 @@
 
   <ul
     v-else
-    class="list-none overflow-auto p-2 bg-white rounded-md flex-1"
+    class="list-none overflow-auto p-2 bg-white rounded-xl flex-1"
   >
     <BacklogSprintRow
       v-for="group in sprintGroups"
