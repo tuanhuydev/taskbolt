@@ -1,14 +1,6 @@
 <template>
-  <!--
-    The React shell mounts this remote below its own fixed MUI AppBar (48px,
-    position: fixed — doesn't push flow but the shell's wrapper still reserves
-    the space). h-screen/100vh here would claim the full viewport and push
-    our own bottom 48px off-screen, unreachable by any scroll container.
-    dvh (not vh) keeps this correct on mobile browsers with resizing chrome.
-  -->
-  <div
-    class="flex h-[calc(100dvh-48px)] w-full bg-background overflow-hidden min-h-0"
-  >
+  <!-- Outer spacing belongs to the shell's app frame; fill it, add none. -->
+  <div class="flex h-full w-full overflow-hidden min-h-0 md:gap-2">
     <!-- Mobile backdrop -->
     <Transition name="fade">
       <div
@@ -40,7 +32,7 @@
 
       <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
         <div
-          class="flex flex-col flex-1 min-h-0 overflow-auto p-3 bg-accent/50"
+          class="flex flex-col flex-1 min-h-0 overflow-auto"
         >
           <router-view />
         </div>
