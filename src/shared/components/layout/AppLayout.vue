@@ -4,21 +4,30 @@
   <div class="flex h-full w-full overflow-hidden min-h-0 min-[1200px]:gap-2">
     <AppSidebar
       :current-route-name="currentRouteName"
+      :collapsed="sidebarCollapsed"
       @navigate="handleNavigate"
     />
 
     <div class="flex-1 flex flex-col min-w-0 min-h-0">
-      <!-- The project selector and New task button live in the shell's appbar slot. `undefined`
+      <!-- The sidebar toggle, project selector and New task button live in the shell's appbar slot. `undefined`
            means there is no shell slot, so it stays here; `null` means the
            slot element isn't ready yet. -->
       <header
         v-if="appBarSlot === undefined"
         class="flex-none h-12 px-4 flex items-center border-b border-border bg-background"
       >
-        <AppBarControls @new-task="handleNewTask" />
+        <AppBarControls
+          :sidebar-collapsed="sidebarCollapsed"
+          @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
+          @new-task="handleNewTask"
+        />
       </header>
       <Teleport v-else-if="appBarSlot" :to="appBarSlot">
-        <AppBarControls @new-task="handleNewTask" />
+        <AppBarControls
+          :sidebar-collapsed="sidebarCollapsed"
+          @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
+          @new-task="handleNewTask"
+        />
       </Teleport>
 
       <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -39,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppSidebar from "./AppSidebar.vue";
 import AppDock from "./AppDock.vue";
@@ -60,6 +69,7 @@ const apiClient = useApiClient();
 const userStore = useUserStore();
 
 const { selectedProjectId } = provideProjectContext();
+const sidebarCollapsed = ref(false);
 
 const currentRouteName = computed(() => (route?.name as string) ?? undefined);
 
