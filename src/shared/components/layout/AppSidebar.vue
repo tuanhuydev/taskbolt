@@ -1,7 +1,7 @@
 <template>
   <aside
     class="fixed inset-y-0 left-0 z-50 w-56 bg-background flex flex-col transition-[transform,width] duration-300
-           md:relative md:z-auto md:shadow-none md:border md:border-border md:translate-x-0 md:flex md:flex-none md:inset-y-auto md:h-auto md:rounded-xl"
+           md:relative md:z-auto md:shadow-none md:border md:border-border md:translate-x-0 md:flex md:flex-none md:inset-y-auto md:h-auto md:mb-[var(--app-frame-bottom,0px)] md:rounded-xl"
     :class="[open ? 'translate-x-0' : '-translate-x-full', collapsed ? 'md:w-16' : 'md:w-56']"
   >
     <!-- Navigation -->

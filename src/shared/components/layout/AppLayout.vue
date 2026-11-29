@@ -1,5 +1,6 @@
 <template>
-  <!-- Outer spacing belongs to the shell's app frame; fill it, add none. -->
+  <!-- Outer spacing belongs to the shell's app frame; fill it, add none.
+       Only the bottom space (--app-frame-bottom) is applied here. -->
   <div class="flex h-full w-full overflow-hidden min-h-0 md:gap-2">
     <!-- Mobile backdrop -->
     <Transition name="fade">
@@ -32,7 +33,7 @@
 
       <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
         <div
-          class="flex flex-col flex-1 min-h-0 overflow-auto"
+          class="flex flex-col flex-1 min-h-0 overflow-auto pb-[var(--app-frame-bottom,0px)]"
         >
           <router-view />
         </div>
