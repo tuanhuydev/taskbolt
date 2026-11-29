@@ -1,73 +1,32 @@
 <template>
+  <!-- Desktop only; below 1200px AppDock takes over. -->
   <aside
-    class="fixed inset-y-0 left-0 z-50 w-56 bg-background flex flex-col transition-[transform,width] duration-300
-           md:relative md:z-auto md:shadow-none md:border md:border-border md:translate-x-0 md:flex md:flex-none md:inset-y-auto md:h-auto md:mb-[var(--app-frame-bottom,0px)] md:rounded-xl"
-    :class="[open ? 'translate-x-0' : '-translate-x-full', collapsed ? 'md:w-16' : 'md:w-56']"
+    class="hidden min-[1200px]:flex flex-none flex-col bg-background border border-border rounded-xl mb-[var(--app-frame-bottom,0px)] transition-[width] duration-300"
+    :class="collapsed ? 'w-16' : 'w-56'"
   >
-    <!-- Navigation -->
     <nav class="flex-1 px-2 py-2 flex flex-col gap-1 overflow-y-auto">
-      <!-- Project selector + desktop collapse toggle, same row -->
-      <div v-if="!collapsed" class="mb-3 h-12 flex items-center gap-1">
-        <div class="flex-1 min-w-0">
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button
-                variant="outline"
-                class="w-full justify-between text-sm font-normal"
-                :disabled="isLoadingProjects"
-              >
-                <span class="truncate">{{ selectedProjectName }}</span>
-                <ChevronDown class="h-4 w-4 opacity-50 flex-none" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent class="w-44">
-              <DropdownMenuLabel>{{ t("sidebar.projects") }}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem @click="selectProject(null)">
-                  {{ t("sidebar.personalWorkspace") }}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  v-for="project in projects"
-                  :key="project.id"
-                  @click="selectProject(project.id)"
-                >
-                  {{ project.name }}
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-        <button
-          class="hidden md:flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-accent transition-colors flex-none"
-          :title="t('sidebar.collapse')"
-          @click="toggle"
-        >
-          <ChevronLeft class="w-4 h-4" />
-        </button>
-      </div>
-      <div v-else class="hidden md:flex justify-center pb-2">
+      <div class="flex pb-2" :class="collapsed ? 'justify-center' : 'justify-end'">
         <button
           class="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-accent transition-colors"
-          :title="t('sidebar.expand')"
-          @click="toggle"
+          :title="t(collapsed ? 'sidebar.expand' : 'sidebar.collapse')"
+          @click="collapsed = !collapsed"
         >
-          <ChevronRight class="w-4 h-4" />
+          <component :is="collapsed ? ChevronRight : ChevronLeft" class="w-4 h-4" />
         </button>
       </div>
 
       <a
-        v-for="item in menuItems"
+        v-for="item in navItems"
         :key="item.name"
         class="flex items-center gap-2 px-3 py-2 text-sm rounded-sm transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
         :class="[
-          isActive(item.name)
+          item.name === currentRouteName
             ? 'bg-primary text-primary-foreground font-medium'
             : 'text-muted-foreground',
-          collapsed ? 'md:w-8 md:h-8 md:mx-auto md:justify-center md:px-0 md:py-0' : '',
+          collapsed ? 'w-8 h-8 mx-auto justify-center px-0 py-0' : '',
         ]"
         :title="t(item.labelKey)"
-        @click.prevent="navigate(item.name)"
+        @click.prevent="emit('navigate', item.name)"
       >
         <component :is="item.icon" class="h-4 w-4 shrink-0" />
         <span v-if="!collapsed">{{ t(item.labelKey) }}</span>
@@ -77,37 +36,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import {
-  House,
-  Zap,
-  ListTodo,
-  BarChart2,
-  Settings,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-vue-next";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-} from "@/shared/components/ui/dropdown-menu";
-import { Button } from "@/shared/components/ui/button";
+import { ref } from "vue";
+import { ChevronLeft, ChevronRight } from "lucide-vue-next";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
-import { useProjectContext } from "@/shared/composables/useProject";
-import { useApiClient } from "@/shared/composables/useShellServices";
-import { useAutoCollapse } from "@/shared/composables/useAutoCollapse";
-import type { Project } from "@/shared/types/project";
-import { getProjects } from "@/shared/services";
+import { navItems } from "./navItems";
 
-const props = defineProps<{
+defineProps<{
   currentRouteName?: string;
-  open?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -115,58 +50,5 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTaskboltTranslation();
-const { selectedProjectId, setSelectedProjectId } = useProjectContext();
-const apiClient = useApiClient();
-const { collapsed, toggle } = useAutoCollapse();
-
-const projects = ref<Project[]>([]);
-const isLoadingProjects = ref(false);
-
-const selectedProjectName = computed(() => {
-  if (!selectedProjectId.value) {
-    return t("sidebar.personalWorkspace");
-  }
-  const project = projects.value.find((p) => p.id === selectedProjectId.value);
-  return project ? project.name : t("sidebar.personalWorkspace");
-});
-
-async function fetchProjects() {
-  if (!apiClient) {
-    console.error("ApiClient is not available");
-    return;
-  }
-  isLoadingProjects.value = true;
-  try {
-    const projectList = await getProjects(apiClient);
-    projects.value = projectList;
-  } catch (error) {
-    console.error("Failed to fetch projects:", error);
-  } finally {
-    isLoadingProjects.value = false;
-  }
-}
-
-function selectProject(projectId: string | null) {
-  setSelectedProjectId(projectId);
-}
-
-onMounted(() => {
-  fetchProjects();
-});
-
-const menuItems = [
-  { label: "Home",          labelKey: "sidebar.home",         name: "home",          icon: House },
-  { label: "Active Sprint", labelKey: "sidebar.activeSprint", name: "active-sprint", icon: Zap },
-  { label: "Backlogs",      labelKey: "sidebar.backlogs",     name: "backlogs",      icon: ListTodo },
-  { label: "Reports",       labelKey: "sidebar.reports",      name: "reports",       icon: BarChart2 },
-  { label: "Configure",     labelKey: "sidebar.configure",    name: "configure-home", icon: Settings },
-];
-
-function isActive(routeName: string): boolean {
-  return props.currentRouteName === routeName;
-}
-
-function navigate(routeName: string): void {
-  emit("navigate", routeName);
-}
+const collapsed = ref(false);
 </script>

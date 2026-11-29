@@ -70,7 +70,9 @@
 
 ##### Layout Components (`layout/`)
 - `AppLayout.vue` — Main layout wrapper
-- `AppSidebar.vue` — Application sidebar
+- `AppSidebar.vue` — Desktop sidebar (1200px and up)
+- `AppDock.vue` — Phone and tablet bottom dock
+- `ProjectSelector.vue` — Project picker, teleported into the shell appbar slot
 
 ##### UI Components (`ui/`)
 
