@@ -72,7 +72,8 @@
 - `AppLayout.vue` — Main layout wrapper
 - `AppSidebar.vue` — Desktop sidebar (1200px and up)
 - `AppDock.vue` — Phone and tablet bottom dock
-- `ProjectSelector.vue` — Project picker, teleported into the shell appbar slot
+- `AppBarControls.vue` — Project picker and New task button, teleported into the shell appbar slot
+- `ProjectSelector.vue` — Project picker
 
 ##### UI Components (`ui/`)
 

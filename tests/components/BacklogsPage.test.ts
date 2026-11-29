@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import { mount, flushPromises } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { ref } from "vue";
 import BacklogsPage from "@/features/backlogs/BacklogsPage.vue";
@@ -12,6 +12,7 @@ import {
   TaskPriority,
   type Task,
 } from "@/shared/types/task";
+import TaskForm from "@/shared/domain-ui/task/TaskForm.vue";
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -292,5 +293,24 @@ describe("BacklogsPage — drag task to sprint", () => {
     await wrapper.vm.$nextTick();
 
     expect(mockApiClient.request).not.toHaveBeenCalled();
+  });
+});
+
+describe("BacklogsPage new task request", () => {
+  it("opens the task form for ?new=1 and drops the flag", async () => {
+    await router.push("/backlogs?new=1");
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.findComponent(TaskForm).props("open")).toBe(true);
+    expect(router.currentRoute.value.query.new).toBeUndefined();
+  });
+
+  it("keeps the form closed otherwise", async () => {
+    await router.push("/backlogs");
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.findComponent(TaskForm).props("open")).toBe(false);
   });
 });
