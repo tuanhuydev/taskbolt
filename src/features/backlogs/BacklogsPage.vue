@@ -66,7 +66,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import {
   useShellServices,
   useTaskboltTranslation,
@@ -93,6 +93,7 @@ const { getToastService } = useShellServices();
 const { t } = useTaskboltTranslation();
 const { selectedProjectId } = useProjectContext();
 const route = useRoute();
+const router = useRouter();
 useProjectRouteSync();
 const selectedTask = ref<Task | null>(null);
 const shouldShowTaskDetail = ref<boolean>(false);
@@ -204,7 +205,18 @@ function selectDeepLinkedTask(taskId: string | undefined) {
   if (task) selectTask(task);
 }
 
+// The appbar's New task button arrives here as ?new=1. The flag is dropped
+// once used, so a reload doesn't reopen the form and the button works again.
+function openRequestedTaskForm() {
+  if (!route.query.new) return;
+  openTaskForm();
+  router.replace({ query: { ...route.query, new: undefined } });
+}
+
+watch(() => route.query.new, openRequestedTaskForm);
+
 onMounted(async () => {
+  openRequestedTaskForm();
   await Promise.all([fetchTasks(), fetchMembersAndSprints()]);
   selectDeepLinkedTask(route.query.task as string | undefined);
 });

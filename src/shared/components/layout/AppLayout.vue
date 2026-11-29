@@ -8,20 +8,17 @@
     />
 
     <div class="flex-1 flex flex-col min-w-0 min-h-0">
-      <!-- The project selector lives in the shell's appbar slot. `undefined`
+      <!-- The project selector and New task button live in the shell's appbar slot. `undefined`
            means there is no shell slot, so it stays here; `null` means the
            slot element isn't ready yet. -->
       <header
         v-if="appBarSlot === undefined"
         class="flex-none h-12 px-4 flex items-center border-b border-border bg-background"
       >
-        <ProjectSelector />
+        <AppBarControls @new-task="handleNewTask" />
       </header>
       <Teleport v-else-if="appBarSlot" :to="appBarSlot">
-        <!-- mr-auto keeps it next to the app name; the slot packs right. -->
-        <div class="mr-auto flex min-w-0">
-          <ProjectSelector />
-        </div>
+        <AppBarControls @new-task="handleNewTask" />
       </Teleport>
 
       <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -46,7 +43,7 @@ import { computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppSidebar from "./AppSidebar.vue";
 import AppDock from "./AppDock.vue";
-import ProjectSelector from "./ProjectSelector.vue";
+import AppBarControls from "./AppBarControls.vue";
 import { provideProjectContext } from "@/shared/composables/useProject";
 import { useApiClient } from "@/shared/composables/useShellServices";
 import { APP_AUTH_URL } from "@/shared/lib/constants";
@@ -75,6 +72,15 @@ function handleNavigate(routeName: string): void {
     ? { projectId: selectedProjectId.value ?? undefined }
     : undefined;
   router.push({ name: routeName, params });
+}
+
+// Backlogs owns task creation; `new` asks it to open the form.
+function handleNewTask(): void {
+  router.push({
+    name: "backlogs",
+    params: { projectId: selectedProjectId.value ?? undefined },
+    query: { new: "1" },
+  });
 }
 
 const getUserDetails = async () => {

@@ -20,6 +20,7 @@ export const taskboltTranslations = {
     header: {
       searchPlaceholder: "Search issues...",
       newIssue: "New issue",
+      newTask: "New task",
     },
     activeSprint: {
       title: "Active Sprint",
@@ -315,6 +316,7 @@ export const taskboltTranslations = {
     header: {
       searchPlaceholder: "Tìm kiếm issue...",
       newIssue: "Tạo issue mới",
+      newTask: "Tạo công việc",
     },
     activeSprint: {
       title: "Sprint hiện tại",
