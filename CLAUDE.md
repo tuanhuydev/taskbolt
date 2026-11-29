@@ -82,7 +82,7 @@ features/
 | `project-list` | `/configure/projects` | |
 | `project-detail` | `/configure/projects/:projectId` | |
 
-`home`, `active-sprint`, `backlogs`, and `reports` share an optional `:projectId` URL prefix kept in sync with the sidebar's selected-project context via `useProjectRouteSync()` (`src/shared/composables/useProjectRouteSync.ts`) — call it once per page. No prefix means the personal workspace; selecting a project rewrites the URL to include it, and opening a project-scoped URL directly selects that project.
+`home`, `active-sprint`, `backlogs`, and `reports` share an optional `:projectId` URL prefix kept in sync with the selected-project context (picked in the shell appbar slot) via `useProjectRouteSync()` (`src/shared/composables/useProjectRouteSync.ts`) — call it once per page. No prefix means the personal workspace; selecting a project rewrites the URL to include it, and opening a project-scoped URL directly selects that project.
 
 **Always use named routes** — base path changes in shell (`/dashboard/taskbolt`):
 ```typescript

@@ -1,63 +1,66 @@
 <template>
   <!-- Outer spacing belongs to the shell's app frame; fill it, add none.
        Only the bottom space (--app-frame-bottom) is applied here. -->
-  <div class="flex h-full w-full overflow-hidden min-h-0 md:gap-2">
-    <!-- Mobile backdrop -->
-    <Transition name="fade">
-      <div
-        v-if="sidebarOpen"
-        class="fixed inset-0 z-40 bg-black/40 md:hidden"
-        @click="sidebarOpen = false"
-      />
-    </Transition>
-
+  <div class="flex h-full w-full overflow-hidden min-h-0 min-[1200px]:gap-2">
     <AppSidebar
       :current-route-name="currentRouteName"
-      :open="sidebarOpen"
       @navigate="handleNavigate"
     />
 
-    <div class="flex-1 flex flex-col min-w-0 overflow-auto min-h-0">
-      <!-- Mobile top bar -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+      <!-- The project selector lives in the shell's appbar slot. `undefined`
+           means there is no shell slot, so it stays here; `null` means the
+           slot element isn't ready yet. -->
       <header
-        class="flex-none h-12 px-4 flex items-center gap-3 border-b border-border bg-background md:hidden"
+        v-if="appBarSlot === undefined"
+        class="flex-none h-12 px-4 flex items-center border-b border-border bg-background"
       >
-        <button
-          class="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-accent transition-colors"
-          @click="sidebarOpen = true"
-        >
-          <Menu class="w-5 h-5" />
-        </button>
-        <span class="font-semibold text-sm text-foreground">Taskbolt</span>
+        <ProjectSelector />
       </header>
+      <Teleport v-else-if="appBarSlot" :to="appBarSlot">
+        <!-- mr-auto keeps it next to the app name; the slot packs right. -->
+        <div class="mr-auto flex min-w-0">
+          <ProjectSelector />
+        </div>
+      </Teleport>
 
       <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <!-- Below 1200px the bottom padding also clears the dock. -->
         <div
-          class="flex flex-col flex-1 min-h-0 overflow-auto pb-[var(--app-frame-bottom,0px)]"
+          class="flex flex-col flex-1 min-h-0 overflow-auto pb-[calc(var(--app-frame-bottom,0.75rem)+4.5rem)] min-[1200px]:pb-[var(--app-frame-bottom,0px)]"
         >
           <router-view />
         </div>
       </main>
     </div>
+
+    <AppDock
+      :current-route-name="currentRouteName"
+      @navigate="handleNavigate"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Menu } from "lucide-vue-next";
 import AppSidebar from "./AppSidebar.vue";
+import AppDock from "./AppDock.vue";
+import ProjectSelector from "./ProjectSelector.vue";
 import { provideProjectContext } from "@/shared/composables/useProject";
 import { useApiClient } from "@/shared/composables/useShellServices";
 import { APP_AUTH_URL } from "@/shared/lib/constants";
 import { useUserStore } from "@/configs/store";
 
+defineProps<{
+  /** Appbar element the shell lends the mounted app. */
+  appBarSlot?: HTMLElement | null;
+}>();
+
 const route = useRoute();
 const router = useRouter();
 const apiClient = useApiClient();
 const userStore = useUserStore();
-
-const sidebarOpen = ref(false);
 
 const { selectedProjectId } = provideProjectContext();
 
@@ -68,7 +71,6 @@ const currentRouteName = computed(() => (route?.name as string) ?? undefined);
 const PROJECT_SCOPED_ROUTES = new Set(["home", "active-sprint", "backlogs", "reports"]);
 
 function handleNavigate(routeName: string): void {
-  sidebarOpen.value = false;
   const params = PROJECT_SCOPED_ROUTES.has(routeName)
     ? { projectId: selectedProjectId.value ?? undefined }
     : undefined;
@@ -98,14 +100,3 @@ onMounted(() => {
   getUserDetails();
 });
 </script>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>

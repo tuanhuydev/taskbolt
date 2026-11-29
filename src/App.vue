@@ -1,7 +1,7 @@
 <template>
   <div id="taskbolt" class="relative h-full w-full overflow-hidden">
     <TooltipProvider>
-      <AppLayout />
+      <AppLayout :app-bar-slot="appBarSlot" />
     </TooltipProvider>
   </div>
 </template>
@@ -15,6 +15,12 @@ import "@/shared/styles/globals.css";
 import { shellServicesPlugin } from "@/shared/plugins/shell-services";
 import { createAppRouter } from "@/router";
 import { createPinia } from "pinia";
+
+// Absent without a shell slot (standalone), null until the element exists.
+// The explicit default stops Vue from casting a missing prop to anything else.
+withDefaults(defineProps<{ appBarSlot?: HTMLElement | null }>(), {
+  appBarSlot: undefined,
+});
 
 const app = getCurrentInstance()!.appContext.app;
 const pinia = createPinia()
