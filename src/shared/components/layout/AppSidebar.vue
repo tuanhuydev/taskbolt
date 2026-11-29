@@ -1,20 +1,11 @@
 <template>
-  <!-- Desktop only; below 1200px AppDock takes over. -->
+  <!-- Desktop only; below 1200px AppDock takes over. The collapse toggle is
+       in the appbar slot (AppBarControls). -->
   <aside
     class="hidden min-[1200px]:flex flex-none flex-col bg-background border border-border rounded-xl mb-[var(--app-frame-bottom,0px)] transition-[width] duration-300"
     :class="collapsed ? 'w-16' : 'w-56'"
   >
     <nav class="flex-1 px-2 py-2 flex flex-col gap-1 overflow-y-auto">
-      <div class="flex pb-2" :class="collapsed ? 'justify-center' : 'justify-end'">
-        <button
-          class="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-accent transition-colors"
-          :title="t(collapsed ? 'sidebar.expand' : 'sidebar.collapse')"
-          @click="collapsed = !collapsed"
-        >
-          <component :is="collapsed ? ChevronRight : ChevronLeft" class="w-4 h-4" />
-        </button>
-      </div>
-
       <a
         v-for="item in navItems"
         :key="item.name"
@@ -36,13 +27,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { ChevronLeft, ChevronRight } from "lucide-vue-next";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import { navItems } from "./navItems";
 
 defineProps<{
   currentRouteName?: string;
+  collapsed?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -50,5 +40,4 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTaskboltTranslation();
-const collapsed = ref(false);
 </script>
