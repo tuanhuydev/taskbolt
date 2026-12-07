@@ -14,7 +14,7 @@ const forwardedProps = useForwardProps(delegatedProps);
 <template>
   <AvatarFallback
     v-bind="forwardedProps"
-    :class="cn('flex h-full w-full items-center justify-center rounded-full bg-slate-400 text-white font-bold', props.class)"
+    :class="cn('flex h-full w-full items-center justify-center rounded-full bg-[#5e7085] text-white font-bold', props.class)"
   >
     <slot />
   </AvatarFallback>

@@ -1,9 +1,9 @@
 <template>
-  <div class="relative rounded-xl bg-slate-900 p-7 flex flex-col justify-between min-h-40 overflow-hidden">
+  <div class="relative rounded-xl bg-[#1a2733] dark:bg-[#213542] p-7 flex flex-col justify-between min-h-40 overflow-hidden">
     <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 80% 20%, rgba(11,138,123,.28) 0%, transparent 65%)"></div>
 
     <div class="relative">
-      <div class="text-[11px] font-bold uppercase tracking-[.08em] text-white/45 mb-2">{{ dateLabel }}</div>
+      <div class="text-[11px] font-bold uppercase tracking-[.08em] text-white/60 mb-2">{{ dateLabel }}</div>
       <h1 class="m-0 text-[26px] font-extrabold leading-tight tracking-tight text-white">
         {{ greeting }},<br />{{ userName }}
       </h1>
