@@ -56,3 +56,19 @@ declare global {
     __SHELL_SERVICES__?: ShellServiceRegistry;
   }
 }
+
+/**
+ * Colour mode service (shell `colorMode`). Read getMode() on mount, then
+ * subscribe() for live changes; call the returned function on unmount.
+ */
+export type ColorMode = "light" | "dark";
+export type ColorModePreference = "system" | ColorMode;
+
+export interface ColorModeService {
+  getMode(): ColorMode;
+  getPreference(): ColorModePreference;
+  setPreference(preference: ColorModePreference): void;
+  subscribe(
+    listener: (state: { mode: ColorMode; preference: ColorModePreference }) => void,
+  ): () => void;
+}
