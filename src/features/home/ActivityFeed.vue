@@ -32,11 +32,11 @@
 
 <script setup lang="ts">
 const activity = [
-  { id: 1, initials: 'RK', avatarBg: 'bg-blue-500',  who: 'Ravi Kapoor',  action: 'moved CHK-233 to In progress',           when: '2 min ago',  type: 'move',  chipClasses: 'bg-blue-50 text-blue-700' },
-  { id: 2, initials: 'SM', avatarBg: 'bg-amber-500', who: 'Sofia Marsh',  action: 'completed CHK-230 Order summary redesign', when: '18 min ago', type: 'done',  chipClasses: 'bg-green-50 text-green-700' },
-  { id: 3, initials: 'HN', avatarBg: 'bg-teal-500',  who: 'You',          action: 'added CHK-255 to backlog',               when: '1 hr ago',   type: 'add',   chipClasses: 'bg-slate-100 text-slate-600' },
-  { id: 4, initials: 'DO', avatarBg: 'bg-slate-400', who: 'Dan Ortiz',    action: 'flagged CHK-248 as blocked',              when: '2 hrs ago',  type: 'block', chipClasses: 'bg-red-50 text-red-700' },
-  { id: 5, initials: 'RK', avatarBg: 'bg-blue-500',  who: 'Ravi Kapoor',  action: 'commented on CHK-239',                   when: '3 hrs ago',  type: 'note',  chipClasses: 'bg-slate-100 text-slate-600' },
-  { id: 6, initials: 'SM', avatarBg: 'bg-amber-500', who: 'Sofia Marsh',  action: 'updated estimate on CHK-252 to 3 pts',   when: 'Yesterday',  type: 'edit',  chipClasses: 'bg-amber-50 text-amber-700' },
+  { id: 1, initials: 'RK', avatarBg: 'bg-[#2563eb]',  who: 'Ravi Kapoor',  action: 'moved CHK-233 to In progress',           when: '2 min ago',  type: 'move',  chipClasses: 'bg-blue-50 text-blue-700' },
+  { id: 2, initials: 'SM', avatarBg: 'bg-[#b45309]', who: 'Sofia Marsh',  action: 'completed CHK-230 Order summary redesign', when: '18 min ago', type: 'done',  chipClasses: 'bg-green-50 text-green-700' },
+  { id: 3, initials: 'HN', avatarBg: 'bg-[#0f766e]',  who: 'You',          action: 'added CHK-255 to backlog',               when: '1 hr ago',   type: 'add',   chipClasses: 'bg-slate-100 text-slate-600' },
+  { id: 4, initials: 'DO', avatarBg: 'bg-[#5e7085]', who: 'Dan Ortiz',    action: 'flagged CHK-248 as blocked',              when: '2 hrs ago',  type: 'block', chipClasses: 'bg-red-50 text-red-700' },
+  { id: 5, initials: 'RK', avatarBg: 'bg-[#2563eb]',  who: 'Ravi Kapoor',  action: 'commented on CHK-239',                   when: '3 hrs ago',  type: 'note',  chipClasses: 'bg-slate-100 text-slate-600' },
+  { id: 6, initials: 'SM', avatarBg: 'bg-[#b45309]', who: 'Sofia Marsh',  action: 'updated estimate on CHK-252 to 3 pts',   when: 'Yesterday',  type: 'edit',  chipClasses: 'bg-amber-50 text-amber-700' },
 ];
 </script>

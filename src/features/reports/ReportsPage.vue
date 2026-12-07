@@ -80,7 +80,7 @@ import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import { TaskStatus } from "@/shared/types/task";
 import { SprintStatus } from "@/shared/types/sprint";
 import { formatTicketId } from "@/shared/lib/task-display";
-import { getInitials, colorForKey } from "@/shared/lib/avatar";
+import { AVATAR_NEUTRAL, getInitials, colorForKey } from "@/shared/lib/avatar";
 import {
   Select,
   SelectTrigger,
@@ -228,7 +228,7 @@ const taskListRows = computed(() =>
       status: task.status as TaskStatus.TODO | TaskStatus.IN_PROGRESS | TaskStatus.IN_REVIEW | TaskStatus.DONE,
       assignee: assigneeName,
       initials: task.assigneeId ? getInitials(assigneeName) : "–",
-      avatarClass: task.assigneeId ? colorForKey(task.assigneeId) : "bg-slate-300",
+      avatarClass: task.assigneeId ? colorForKey(task.assigneeId) : AVATAR_NEUTRAL,
       points: task.storyPoint ?? 0,
     };
   }),
