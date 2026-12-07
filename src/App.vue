@@ -1,5 +1,5 @@
 <template>
-  <div id="taskbolt" class="relative h-full w-full overflow-hidden">
+  <div id="taskbolt" ref="rootEl" class="relative h-full w-full overflow-hidden">
     <TooltipProvider>
       <AppLayout :app-bar-slot="appBarSlot" />
     </TooltipProvider>
@@ -8,7 +8,8 @@
 
 <script setup lang="ts">
 import type { Plugin } from "vue";
-import { getCurrentInstance } from "vue";
+import { getCurrentInstance, ref } from "vue";
+import { useColorMode } from "@/shared/composables/useColorMode";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import AppLayout from "@/shared/components/layout/AppLayout.vue";
 import "@/shared/styles/globals.css";
@@ -21,6 +22,10 @@ import { createPinia } from "pinia";
 withDefaults(defineProps<{ appBarSlot?: HTMLElement | null }>(), {
   appBarSlot: undefined,
 });
+
+// Follow the shell's light/dark mode live (see useColorMode).
+const rootEl = ref<HTMLElement | null>(null);
+useColorMode(rootEl);
 
 const app = getCurrentInstance()!.appContext.app;
 const pinia = createPinia()
