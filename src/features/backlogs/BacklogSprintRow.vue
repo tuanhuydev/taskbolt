@@ -19,7 +19,7 @@
         <div class="flex items-center gap-2">
           <h2
             class="text-sm font-medium truncate"
-            :class="sprint ? 'text-foreground' : 'italic text-muted-foreground/70'"
+            :class="sprint ? 'text-foreground' : 'italic text-muted-foreground'"
           >
             {{ sprint ? sprint.name : t("backlogs.backlogBucket") }}
           </h2>

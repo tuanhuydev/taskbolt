@@ -43,7 +43,8 @@
   --muted-foreground: 207 13% 31%;
   --accent: 210 40% 96%;
   --accent-foreground: 204 38% 15%;
-  --destructive: 0 84.2% 60.2%;
+  /* 4.5:1+ as text on white and under white text. */
+  --destructive: 0 72% 45%;
   --destructive-foreground: 0 0% 98.5%;
   --border: 210 18% 87%;
   --input: 210 18% 87%;
@@ -63,11 +64,12 @@
   --secondary: 207 13% 31%;
   --secondary-foreground: 0 0% 98.5%;
   --muted: 207 13% 31%;
-  --muted-foreground: 210 18% 70%;
+  --muted-foreground: 210 18% 76%;
   --accent: 207 13% 31%;
   --accent-foreground: 0 0% 98.5%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98.5%;
+  /* Light red: readable as text on dark; dark text when it is a fill. */
+  --destructive: 0 84% 68%;
+  --destructive-foreground: 206 39% 10%;
   --border: 207 13% 31%;
   --input: 207 13% 31%;
   --ring: 210 18% 70%;
@@ -80,9 +82,11 @@
  * neutrals invert onto the shell's dark surfaces, tinted backgrounds (50-200)
  * become dark tints and text shades (600-800) become light ones. Mid-tones
  * (300-500, dots and bars) and black stay as they are.
+ *
+ * White is NOT remapped: text-white sits on coloured fills (avatars, the
+ * brand greeting) and must stay white. Only white surfaces turn dark, below.
  */
 .dark {
-  --color-white: #172733;
   --color-slate-50: #0f1a22;
   --color-slate-100: #1f313d;
   --color-slate-200: #2b3c47;
@@ -188,4 +192,15 @@ body {
 
 .prose pre {
   overflow-x: auto;
+}
+
+/* White surfaces turn into the dark card colour; white text stays white. */
+@layer utilities {
+  .dark .bg-white,
+  .dark .hover\:bg-white:hover {
+    background-color: #172733;
+  }
+  .dark .border-white {
+    border-color: #172733;
+  }
 }
