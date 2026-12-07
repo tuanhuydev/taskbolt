@@ -120,7 +120,7 @@ function formatCode() {
 
 <template>
   <div
-    :class="cn('border rounded-md overflow-hidden bg-background', props.class)"
+    :class="cn('border rounded-md overflow-hidden bg-background dark:bg-transparent', props.class)"
   >
     <!-- Toolbar -->
     <div class="flex items-center gap-1 p-2 border-b bg-muted/30">
