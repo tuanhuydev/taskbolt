@@ -6,3 +6,4 @@ export * from './comment.service';
 export * from './role.service';
 export * from './user.service';
 export * from './resource-grant.service';
+export * from './wiki.service';

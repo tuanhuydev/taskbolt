@@ -71,11 +71,15 @@ const userStore = useUserStore();
 const { selectedProjectId } = provideProjectContext();
 const sidebarCollapsed = ref(false);
 
-const currentRouteName = computed(() => (route?.name as string) ?? undefined);
+// The wiki's nested routes (wiki-page, wiki-page-edit) all highlight "wiki".
+const currentRouteName = computed(() => {
+  const name = (route?.name as string) ?? undefined;
+  return name?.startsWith("wiki") ? "wiki" : name;
+});
 
 // Configure has its own :projectId semantics (see ConfigureHomePage) and
 // isn't part of the shared project-scoped URL prefix, so it's excluded here.
-const PROJECT_SCOPED_ROUTES = new Set(["home", "active-sprint", "backlogs", "reports"]);
+const PROJECT_SCOPED_ROUTES = new Set(["home", "active-sprint", "backlogs", "reports", "wiki"]);
 
 function handleNavigate(routeName: string): void {
   const params = PROJECT_SCOPED_ROUTES.has(routeName)

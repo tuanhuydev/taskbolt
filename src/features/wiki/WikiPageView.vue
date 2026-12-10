@@ -1,0 +1,102 @@
+<template>
+  <p v-if="loading" class="text-sm text-muted-foreground">{{ t("common.loading") }}</p>
+  <p v-else-if="!page" class="text-sm text-muted-foreground">{{ t("wiki.notFound") }}</p>
+
+  <article v-else class="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_14rem]">
+    <div class="min-w-0">
+      <header class="mb-4 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-2xl font-semibold break-words">{{ page.title }}</h2>
+          <p class="text-xs text-muted-foreground">
+            {{ t("wiki.updatedAt") }} {{ formattedUpdatedAt }}
+          </p>
+        </div>
+        <Button v-if="page.contentFormat === 'md'" variant="outline" size="sm" @click="goEdit">
+          <Pencil />{{ t("wiki.edit") }}
+        </Button>
+      </header>
+
+      <div ref="contentRoot">
+        <WikiContent :content="page.content" :format="page.contentFormat" @toc="toc = $event" />
+      </div>
+    </div>
+
+    <nav v-if="toc.length" class="hidden xl:block self-start sticky top-0" :aria-label="t('wiki.onThisPage')">
+      <p class="mb-2 text-xs font-semibold uppercase text-muted-foreground">{{ t("wiki.onThisPage") }}</p>
+      <ul class="space-y-1 border-l pl-3 text-sm">
+        <li v-for="item in toc" :key="item.id" :style="{ paddingLeft: `${(item.level - 1) * 8}px` }">
+          <a
+            :href="`#${item.id}`"
+            class="text-muted-foreground hover:text-foreground"
+            @click.prevent="scrollTo(item.id)"
+          >
+            {{ item.text }}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </article>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { Pencil } from "lucide-vue-next";
+import { Button } from "@/shared/components/ui/button";
+import { useProjectContext } from "@/shared/composables/useProject";
+import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
+import { getWikiPageBySlug } from "@/shared/services/wiki.service";
+import type { WikiPage } from "@/shared/types/wiki";
+import WikiContent from "./WikiContent.vue";
+
+const { t } = useTaskboltTranslation();
+const route = useRoute();
+const router = useRouter();
+const apiClient = useApiClient();
+const toast = useToast();
+const { selectedProjectId } = useProjectContext();
+
+const page = ref<WikiPage | null>(null);
+const loading = ref(false);
+const toc = ref<Array<{ level: number; text: string; id: string }>>([]);
+const contentRoot = ref<HTMLElement | null>(null);
+
+const formattedUpdatedAt = computed(() =>
+  page.value ? new Date(page.value.updatedAt).toLocaleString() : "",
+);
+
+async function load() {
+  const slug = route.params.slug as string | undefined;
+  const projectId = selectedProjectId.value;
+  if (!apiClient || !slug || !projectId) return;
+  loading.value = true;
+  page.value = null;
+  toc.value = [];
+  try {
+    const result = await getWikiPageBySlug(apiClient, projectId, slug);
+    // Ignore a stale response if the user navigated on meanwhile.
+    if (route.params.slug === slug) page.value = result;
+  } catch (error) {
+    console.error("Error loading wiki page:", error);
+    if (route.params.slug === slug) toast.error(t("wiki.loadFailed"));
+  } finally {
+    if (route.params.slug === slug) loading.value = false;
+  }
+}
+
+watch(() => [route.params.slug, selectedProjectId.value], load, { immediate: true });
+
+function goEdit() {
+  router.push({
+    name: "wiki-page-edit",
+    params: { projectId: selectedProjectId.value ?? undefined, slug: route.params.slug as string },
+  });
+}
+
+function scrollTo(id: string) {
+  const target = Array.from(contentRoot.value?.querySelectorAll<HTMLElement>("[id]") ?? []).find(
+    (node) => node.id === id,
+  );
+  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+</script>

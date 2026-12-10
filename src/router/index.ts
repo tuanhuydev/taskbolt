@@ -8,6 +8,10 @@ import ConfigurePage from "@/features/configure/ConfigurePage.vue";
 import ConfigureHomePage from "@/features/configure/ConfigureHomePage.vue";
 import ConfigureProjectsPage from "@/features/configure/ConfigureProjectsPage.vue";
 import ProjectDetailPage from "@/features/projects/ProjectDetailPage.vue";
+import WikiPage from "@/features/wiki/WikiPage.vue";
+import WikiEmptyState from "@/features/wiki/WikiEmptyState.vue";
+import WikiPageView from "@/features/wiki/WikiPageView.vue";
+import WikiPageEdit from "@/features/wiki/WikiPageEdit.vue";
 import HomePage from "@/features/home/HomePage.vue";
 
 const routes = [
@@ -52,6 +56,18 @@ const routes = [
 		path: "/:projectId?/reports",
 		name: "reports",
 		component: ReportsPage,
+	},
+	{
+		// Wiki shell (tree sidebar) with the page/edit views nested inside.
+		// The index child shows the empty state; WikiPage redirects it to the
+		// first page whenever the project has any.
+		path: "/:projectId?/wiki",
+		component: WikiPage,
+		children: [
+			{ path: "", name: "wiki", component: WikiEmptyState },
+			{ path: ":slug", name: "wiki-page", component: WikiPageView },
+			{ path: ":slug/edit", name: "wiki-page-edit", component: WikiPageEdit },
+		],
 	},
 	{
 		path: "/configure",
