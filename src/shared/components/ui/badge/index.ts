@@ -1,7 +1,7 @@
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 
-export { default as Badge } from "./Badge.vue";
+export { default as Badge } from "./BaseBadge.vue";
 
 export const badgeVariants = cva(
   "inline-flex items-center h-5 px-2 rounded-full text-[10.5px] font-bold uppercase tracking-wide whitespace-nowrap",

@@ -76,7 +76,7 @@ const props = withDefaults(defineProps<Props>(), { /* ... */ })
   <!-- Merge base + consumer classes -->
 ```
 
-(Source: .github/copilot-instructions.md, src/shared/components/ui/button/Button.vue)
+(Source: .github/copilot-instructions.md, src/shared/components/ui/button/BaseButton.vue)
 
 ### Composable Usage
 
@@ -174,7 +174,7 @@ const classes = cn(
 )
 ```
 
-(Source: src/shared/lib/utils.ts, src/shared/components/ui/button/Button.vue)
+(Source: src/shared/lib/utils.ts, src/shared/components/ui/button/BaseButton.vue)
 
 **Implementation:**
 
@@ -213,7 +213,7 @@ export const buttonVariants = cva("base-classes", {
 export type ButtonVariants = VariantProps<typeof buttonVariants>
 ```
 
-(Source: package.json, src/shared/components/ui/button/Button.vue)
+(Source: package.json, src/shared/components/ui/button/BaseButton.vue)
 
 ## File Organization Conventions
 

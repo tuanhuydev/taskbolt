@@ -34,7 +34,6 @@ export default tseslint.config(
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
-      "vue/multi-word-component-names": "off",
       "vue/no-v-html": "off",
       // You can now safely remove the manual "off" overrides
       // for formatting rules, as 'skipFormatting' handles them!

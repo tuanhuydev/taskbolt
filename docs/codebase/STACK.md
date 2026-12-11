@@ -28,7 +28,7 @@
 
 ## UI Component Libraries
 
-- **Reka UI 2.9.3** — Headless UI primitives (base for custom components) — (Source: package.json, src/shared/components/ui/button/Button.vue)
+- **Reka UI 2.9.3** — Headless UI primitives (base for custom components) — (Source: package.json, src/shared/components/ui/button/BaseButton.vue)
 - **Radix Vue 1.9.17** — Unstyled, accessible components — (Source: package.json)
 - **Vaul Vue 0.4.1** — Drawer component library — (Source: package.json)
 - **Lucide Vue Next 1.0.0** — Icon library — (Source: package.json, components.json)

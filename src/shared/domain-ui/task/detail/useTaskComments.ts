@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from "vue";
+import { computed, onWatcherCleanup, ref, shallowRef, watch, type Ref } from "vue";
 import type { Task } from "@/shared/types/task";
 import type { ProjectMember } from "@/shared/types/member";
 import type { Comment } from "@/shared/types/comment";
@@ -23,7 +23,7 @@ export function useTaskComments(
   const { t } = useTaskboltTranslation();
   const { getApiClient, getToastService } = useShellServices();
 
-  const comments = ref<Comment[]>([]);
+  const comments = shallowRef<Comment[]>([]);
   const commentsLoading = ref(false);
   const newCommentText = ref("");
   const submittingComment = ref(false);
@@ -62,22 +62,25 @@ export function useTaskComments(
     currentUserId.value ? memberMap.value.get(currentUserId.value) : undefined,
   );
 
-  async function fetchComments(taskId: string) {
+  async function fetchComments(taskId: string, isStale: () => boolean = () => false) {
     const apiClient = getApiClient();
     if (!apiClient) return;
 
     commentsLoading.value = true;
     try {
-      comments.value = await getComments(apiClient, {
+      const result = await getComments(apiClient, {
         taskId,
         sortBy: "createdAt",
         sortOrder: "asc",
       });
+      if (isStale()) return;
+      comments.value = result;
     } catch (err) {
+      if (isStale()) return;
       console.error("Error fetching comments:", err);
       getToastService()?.error(t("toast.commentsLoadFailed"));
     } finally {
-      commentsLoading.value = false;
+      if (!isStale()) commentsLoading.value = false;
     }
   }
 
@@ -87,7 +90,12 @@ export function useTaskComments(
       newCommentText.value = "";
       editingCommentId.value = null;
       if (taskId) {
-        fetchComments(taskId);
+        // Vue 3.5 onWatcherCleanup: a comments response for a previous task is dropped.
+        let stale = false;
+        onWatcherCleanup(() => {
+          stale = true;
+        });
+        fetchComments(taskId, () => stale);
       } else {
         comments.value = [];
       }

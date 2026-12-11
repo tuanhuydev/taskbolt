@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, watch, useTemplateRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Pencil } from "lucide-vue-next";
 import { Button } from "@/shared/components/ui/button";
@@ -59,7 +59,7 @@ const { selectedProjectId } = useProjectContext();
 const page = ref<WikiPage | null>(null);
 const loading = ref(false);
 const toc = ref<Array<{ level: number; text: string; id: string }>>([]);
-const contentRoot = ref<HTMLElement | null>(null);
+const contentRoot = useTemplateRef<HTMLElement>("contentRoot");
 
 const formattedUpdatedAt = computed(() =>
   page.value ? new Date(page.value.updatedAt).toLocaleString() : "",

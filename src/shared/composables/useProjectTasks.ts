@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { ref, shallowRef, type Ref } from "vue";
 import { useShellServices } from "@/shared/composables/useShellServices";
 import {
   getTasks,
@@ -40,9 +40,11 @@ export function useProjectTasks(
 ) {
   const { getApiClient } = useShellServices();
 
-  const taskList = ref<Task[]>([]);
-  const members = ref<ProjectMember[]>([]);
-  const sprints = ref<Sprint[]>([]);
+  // Fetched lists are replaced wholesale, never mutated in place: shallowRef
+  // avoids deep-proxying every item (Vue performance guide, "Reduce reactivity overhead").
+  const taskList = shallowRef<Task[]>([]);
+  const members = shallowRef<ProjectMember[]>([]);
+  const sprints = shallowRef<Sprint[]>([]);
   const loading = ref(true);
   const error = ref<string | null>(null);
   const membersError = ref<string | null>(null);
@@ -52,6 +54,7 @@ export function useProjectTasks(
   // fire overlapping requests whose responses resolve out of order, and a
   // slower older response landing after a newer one must not clobber it.
   let latestRequestId = 0;
+  let latestMembersRequestId = 0;
 
   async function fetchTasks() {
     if (filters.sprintId && !filters.sprintId.value) {
@@ -108,6 +111,7 @@ export function useProjectTasks(
   async function fetchMembersAndSprints() {
     const apiClient = getApiClient();
     const projectId = selectedProjectId.value;
+    const requestId = ++latestMembersRequestId;
 
     membersError.value = null;
     sprintsError.value = null;
@@ -124,6 +128,9 @@ export function useProjectTasks(
       getProjectMembers(apiClient, projectId),
       getSprints(apiClient, { projectId }),
     ]);
+
+    // A newer project switch superseded this request.
+    if (requestId !== latestMembersRequestId) return;
 
     if (membersResult.status === "fulfilled") {
       members.value = membersResult.value;

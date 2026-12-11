@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, nextTick, onMounted, onBeforeUnmount, watch } from "vue";
+import { shallowRef, nextTick, onMounted, onBeforeUnmount, watch, useTemplateRef } from "vue";
 import {
   createEditor,
   $getRoot,
@@ -48,9 +48,10 @@ const emit = defineEmits<{
   "update:modelValue": [value: string];
 }>();
 
-const editorRef = ref<HTMLDivElement | null>(null);
-const editorInstance = ref<LexicalEditor | null>(null);
-const sourceRef = ref<HTMLTextAreaElement | null>(null);
+const editorRef = useTemplateRef<HTMLDivElement>("editorRef");
+// External class instance: keep it out of deep reactivity (shallowRef).
+const editorInstance = shallowRef<LexicalEditor | null>(null);
+const sourceRef = useTemplateRef<HTMLTextAreaElement>("sourceRef");
 
 // Initialize editor
 onMounted(() => {

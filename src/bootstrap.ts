@@ -25,6 +25,8 @@ export function mount(el: string | HTMLElement, options: MountOptions = {}) {
   // A previous instance would otherwise leak its router/listeners.
   if (app) unmount();
   const instance = createApp(AppRoot, { appBarSlot: options.appBarSlot });
+  // Component init/render/patch timings in the devtools Performance panel (dev builds only).
+  instance.config.performance = import.meta.env.DEV;
   instance.use(shellServicesPlugin);
   const router = createAppRouter("/dashboard/taskbolt");
   instance.use(router as unknown as Plugin);

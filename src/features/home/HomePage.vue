@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, shallowRef, computed, onMounted } from 'vue';
 import { useApiClient } from '@/shared/composables/useShellServices';
 import { useProjectRouteSync } from '@/shared/composables/useProjectRouteSync';
 import { useCurrentUser } from '@/shared/composables/useCurrentUser';
@@ -25,8 +25,8 @@ import { getTasks, updateTask } from '@/shared/services/task.service';
 import { SprintStatus } from '@/shared/types/sprint';
 import { type Task, TaskStatus } from '@/shared/types/task';
 import type { Sprint } from '@/shared/types/sprint';
-import Greeting from './Greeting.vue';
-import Pomodoro from './Pomodoro.vue';
+import Greeting from './GreetingBanner.vue';
+import Pomodoro from './PomodoroTimer.vue';
 import SprintPulse from './SprintPulse.vue';
 import MyTasks from './MyTasks.vue';
 import ActivityFeed from './ActivityFeed.vue';
@@ -36,8 +36,8 @@ const { user } = useCurrentUser();
 
 useProjectRouteSync();
 
-const activeSprint = ref<Sprint | null>(null);
-const sprintTasks = ref<Task[]>([]);
+const activeSprint = shallowRef<Sprint | null>(null);
+const sprintTasks = shallowRef<Task[]>([]);
 const isLoading = ref(false);
 
 const myTasks = computed(() =>

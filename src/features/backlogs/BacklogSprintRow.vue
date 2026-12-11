@@ -35,7 +35,7 @@
           v-if="sprint?.goal"
           inherit
           class="text-sm text-muted-foreground truncate [&_.odx]:inline [&_p]:inline [&_p]:m-0"
-          :html="renderMarkdown(sprint.goal)"
+          :html="goalHtml"
         />
         <p
           v-if="sprint && (sprint.startDate || sprint.endDate)"
@@ -152,6 +152,10 @@ const sprintStatusClasses: Record<SprintStatus, string> = {
 // TaskGroup's own auto-expand. Not used for the unscheduled bucket, which
 // is unconditionally open (see template).
 const open = ref(true);
+
+// Markdown parsing is cached by the computed instead of re-running on every
+// re-render (drag-over, collapse toggle, selection change).
+const goalHtml = computed(() => renderMarkdown(props.sprint?.goal ?? ""));
 
 const shouldOpenForActiveTask = computed(() => {
   if (!props.activeTaskId) return open.value;

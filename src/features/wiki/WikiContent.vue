@@ -4,7 +4,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, watch, useTemplateRef } from "vue";
 import { OdxContent } from "@/shared/components/odx-content";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import type { WikiContentFormat } from "@/shared/types/wiki";
@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTaskboltTranslation();
-const odx = ref<InstanceType<typeof OdxContent> | null>(null);
+const odx = useTemplateRef<InstanceType<typeof OdxContent>>("odx");
 const el = computed(() => odx.value?.el ?? null);
 const rendered = computed(() => renderWikiContent(props.content, props.format));
 

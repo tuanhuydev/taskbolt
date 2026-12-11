@@ -5,7 +5,7 @@
       :key="col.id"
       :column="col"
       :is-drag-over="dragOverCol === col.id"
-      :dragging-id="draggingId"
+      :dragging-id="draggingIdFor(col)"
       :assignee-name-for="assigneeNameFor"
       @dragover.prevent
       @dragenter.prevent="dragOverCol = col.id"
@@ -46,6 +46,14 @@ const {
 } = useBoardDragDrop((taskId, targetStatus) =>
   emits("move-task", taskId, targetStatus),
 );
+
+// Props stability (Vue performance guide): only the column that holds the
+// dragged card receives its id; every other column keeps `null`, so starting
+// or ending a drag re-renders one column instead of all of them.
+function draggingIdFor(col: BoardColumnWithTasks): string | null {
+  const id = draggingId.value;
+  return id && col.tasks.some((task) => task.id === id) ? id : null;
+}
 
 function assigneeNameFor(task: Task): string {
   if (!task.assigneeId) return "";

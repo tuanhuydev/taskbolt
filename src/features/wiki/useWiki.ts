@@ -1,4 +1,4 @@
-import { computed, inject, provide, ref, watch, type InjectionKey, type Ref } from "vue";
+import { computed, inject, provide, ref, shallowRef, watch, type InjectionKey, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
 import {
@@ -45,7 +45,7 @@ export function provideWikiContext(projectId: Ref<string | null>): WikiContext {
   const route = useRoute();
   const { t } = useTaskboltTranslation();
 
-  const pages = ref<WikiPageSummary[]>([]);
+  const pages = shallowRef<WikiPageSummary[]>([]);
   const loading = ref(false);
   const loaded = ref(false);
   const error = ref(false);

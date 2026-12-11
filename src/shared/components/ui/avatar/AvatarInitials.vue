@@ -3,7 +3,7 @@ import { computed } from "vue";
 import type { HTMLAttributes } from "vue";
 import { cn } from "@/shared/lib/utils";
 import { getInitials, colorForKey } from "@/shared/lib/avatar";
-import Avatar from "./Avatar.vue";
+import Avatar from "./BaseAvatar.vue";
 import AvatarFallback from "./AvatarFallback.vue";
 
 interface Props {

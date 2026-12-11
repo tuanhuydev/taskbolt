@@ -25,7 +25,7 @@ export default defineConfig({
 				vue: {
 					singleton: true,
 					strictVersion: false,
-					requiredVersion: "^3.4.0",
+					requiredVersion: "^3.5.22",
 					eager: true,
 				},
 			},

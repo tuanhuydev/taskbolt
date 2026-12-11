@@ -68,7 +68,7 @@
             <OdxContent
               inherit
               class="max-w-none bg-muted/40 border rounded-md px-3 py-2 text-sm text-foreground wrap-break-word"
-              :html="renderMarkdown(comment.content)"
+              :html="commentHtml.get(comment.id)"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRef } from "vue";
+import { computed, toRef } from "vue";
 import { Pencil, Trash2 } from "lucide-vue-next";
 import type { Task } from "@/shared/types/task";
 import type { ProjectMember } from "@/shared/types/member";
@@ -153,4 +153,10 @@ const {
   cancelEditComment,
   deleteCommentHandler,
 } = useTaskComments(toRef(props, "task"), toRef(props, "members"));
+
+// Parse each comment's markdown once per comment-list change, not on every
+// re-render (e.g. each keystroke in the compose box).
+const commentHtml = computed(
+  () => new Map(comments.value.map((c) => [c.id, renderMarkdown(c.content)])),
+);
 </script>

@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import { useElementSize } from "@/shared/composables/useElementSize";
 
@@ -88,7 +88,7 @@ const props = defineProps<{
   endDate: string | null;
 }>();
 
-const containerRef = ref<HTMLElement | null>(null);
+const containerRef = useTemplateRef<HTMLElement>("containerRef");
 const { width, height } = useElementSize(containerRef);
 
 // Real sprint dates/points, but the API has no historical burndown
