@@ -31,10 +31,11 @@
             {{ t(`sprintStatus.${sprint.status}`) }}
           </span>
         </div>
-        <div
+        <OdxContent
           v-if="sprint?.goal"
-          class="text-sm text-muted-foreground truncate [&_p]:inline"
-          v-html="renderMarkdown(sprint.goal)"
+          inherit
+          class="text-sm text-muted-foreground truncate [&_.odx]:inline [&_p]:inline [&_p]:m-0"
+          :html="renderMarkdown(sprint.goal)"
         />
         <p
           v-if="sprint && (sprint.startDate || sprint.endDate)"
@@ -108,6 +109,7 @@ import { Button } from "@/shared/components/ui/button";
 import { TaskGroup } from "@/shared/components/ui/task-item";
 import { formatDate } from "@/shared/lib/helpers";
 import { renderMarkdown } from "@/shared/lib/markdown";
+import { OdxContent } from "@/shared/components/odx-content";
 import type { Task } from "@/shared/types/task";
 import { Sprint, SprintStatus } from "@/shared/types/sprint";
 

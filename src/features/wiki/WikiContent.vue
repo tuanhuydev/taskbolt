@@ -1,13 +1,11 @@
 <template>
   <p v-if="rendered.error" class="text-sm text-destructive">{{ t("wiki.renderFailed") }}</p>
-  <!-- Engine output is escaped and URL-allowlisted (see odx-render "Safety"), so v-html is safe. -->
-  <div v-else ref="el" v-html="rendered.html" />
+  <OdxContent v-else ref="odx" :html="rendered.html" />
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
-import "@tuanhuydev/odx-render/styles.css";
-import { hydrateOdx } from "@tuanhuydev/odx-render/hydrate";
+import { computed, ref, watch } from "vue";
+import { OdxContent } from "@/shared/components/odx-content";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import type { WikiContentFormat } from "@/shared/types/wiki";
 import { renderWikiContent } from "./render";
@@ -21,24 +19,11 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTaskboltTranslation();
-const el = ref<HTMLElement | null>(null);
+const odx = ref<InstanceType<typeof OdxContent> | null>(null);
+const el = computed(() => odx.value?.el ?? null);
 const rendered = computed(() => renderWikiContent(props.content, props.format));
 
-function hydrate() {
-  if (!el.value) return;
-  const dark = !!el.value.closest(".dark");
-  void hydrateOdx(el.value, { theme: dark ? "dark" : "default" });
-}
-
-watch(
-  rendered,
-  (value) => {
-    emit("toc", value.toc);
-    void nextTick(hydrate);
-  },
-  { immediate: true },
-);
-onMounted(hydrate);
+watch(rendered, (value) => emit("toc", value.toc), { immediate: true });
 
 defineExpose({ el });
 </script>
