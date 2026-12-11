@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { ref } from "vue";
@@ -26,6 +26,9 @@ const page = (content: string, contentFormat: "md" | "odx" = "md") => ({
   version: 1, createdAt: "2024-01-01T00:00:00Z", updatedAt: "2024-01-02T00:00:00Z", deletedAt: null,
 });
 
+const mounted: Array<{ unmount: () => void }> = [];
+afterEach(() => mounted.splice(0).forEach((w) => w.unmount()));
+
 async function mountView(p: ReturnType<typeof page>) {
   vi.mocked(mockApiClient.request).mockResolvedValueOnce({ ok: true, json: async () => p } as Response);
   await router.push("/proj-1/wiki/home");
@@ -41,6 +44,7 @@ async function mountView(p: ReturnType<typeof page>) {
       },
     },
   });
+  mounted.push(wrapper);
   await flushPromises();
   return wrapper;
 }
@@ -80,5 +84,32 @@ describe("WikiPageView", () => {
     const wrapper = await mountView(page(doc, "odx"));
     expect(wrapper.text()).toContain("hello odx");
     expect(wrapper.text()).not.toContain("wiki.edit");
+  });
+
+  it("replaces the route with the canonical slug when loaded via an old slug", async () => {
+    const renamed = { ...page("body"), slug: "renamed", title: "Renamed" };
+    vi.mocked(mockApiClient.request).mockResolvedValueOnce({ ok: true, json: async () => renamed } as Response);
+    vi.mocked(mockApiClient.request).mockResolvedValueOnce({ ok: true, json: async () => renamed } as Response);
+    await router.push("/proj-1/wiki/home");
+    const wrapper = mount(WikiPageView, {
+      global: {
+        plugins: [router],
+        provide: {
+          [SHELL_SERVICES_KEY as symbol]: mockShellServices,
+          [ProjectContextKey as symbol]: { selectedProjectId: ref("proj-1"), setSelectedProjectId: vi.fn() },
+        },
+      },
+    });
+    mounted.push(wrapper);
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("wiki-page");
+    expect(router.currentRoute.value.params).toMatchObject({ projectId: "proj-1", slug: "renamed" });
+    expect(wrapper.text()).toContain("Renamed");
+  });
+
+  it("leaves the route alone when the slug already matches", async () => {
+    await mountView(page("body"));
+    expect(router.currentRoute.value.params.slug).toBe("home");
+    expect(mockApiClient.request).toHaveBeenCalledTimes(1);
   });
 });

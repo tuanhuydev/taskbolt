@@ -117,4 +117,39 @@ describe("WikiPageEdit", () => {
     await router.push("/proj-1/wiki/home");
     expect(window.confirm).not.toHaveBeenCalled();
   });
+
+  it("replaces the route with the new slug when a rename changes it on save", async () => {
+    vi.mocked(mockApiClient.request).mockResolvedValueOnce(json(page()));
+    const { wrapper, patchPage } = await mountEdit();
+    await wrapper.find("#wiki-title").setValue("Renamed");
+    vi.mocked(mockApiClient.request).mockResolvedValueOnce(
+      json(page({ title: "Renamed", slug: "renamed", version: 2 })),
+    );
+    await buttonByText(wrapper, "wiki.save")!.trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("wiki-page");
+    expect(router.currentRoute.value.params).toMatchObject({ projectId: "proj-1", slug: "renamed" });
+    expect(patchPage).toHaveBeenCalledWith(expect.objectContaining({ slug: "renamed" }));
+  });
+
+  it("keeps the slug when the save did not change it", async () => {
+    vi.mocked(mockApiClient.request).mockResolvedValueOnce(json(page()));
+    const { wrapper } = await mountEdit();
+    await wrapper.find(".md").setValue("edited");
+    vi.mocked(mockApiClient.request).mockResolvedValueOnce(json(page({ content: "edited", version: 2 })));
+    await buttonByText(wrapper, "wiki.save")!.trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("wiki-page");
+    expect(router.currentRoute.value.params.slug).toBe("home");
+  });
+
+  it("canonicalises an old slug to the page's current slug on load", async () => {
+    vi.mocked(mockApiClient.request)
+      .mockResolvedValueOnce(json(page({ slug: "renamed" }))) // by-slug via old slug
+      .mockResolvedValueOnce(json(page({ slug: "renamed" }))); // reload on the new slug
+    await mountEdit();
+    expect(router.currentRoute.value.name).toBe("wiki-page-edit");
+    expect(router.currentRoute.value.params.slug).toBe("renamed");
+    expect(router.currentRoute.value.params.projectId).toBe("proj-1");
+  });
 });

@@ -83,7 +83,15 @@ async function load() {
     token === loadSeq && route.params.slug === slug && selectedProjectId.value === projectId;
   try {
     const result = await getWikiPageBySlug(apiClient, projectId, slug);
-    if (isCurrent()) page.value = result;
+    if (!isCurrent()) return;
+    page.value = result;
+    // Reached through an old slug (the page was renamed): canonicalise the URL.
+    if (result.slug && result.slug !== slug) {
+      void router.replace({
+        name: "wiki-page",
+        params: { ...route.params, slug: result.slug },
+      });
+    }
   } catch (error) {
     if (isCurrent()) {
       console.error("Error loading wiki page:", error);
