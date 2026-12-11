@@ -198,8 +198,8 @@ importers:
         specifier: ^0.17.1
         version: 0.17.1
       '@tuanhuydev/odx-render':
-        specifier: file:vendor/tuanhuydev-odx-render-0.1.0.tgz
-        version: file:vendor/tuanhuydev-odx-render-0.1.0.tgz(mermaid@12.4.1)
+        specifier: file:vendor/tuanhuydev-odx-render-0.1.1.tgz
+        version: file:vendor/tuanhuydev-odx-render-0.1.1.tgz(mermaid@12.4.1)
       '@vueuse/core':
         specifier: ^14.2.1
         version: 14.2.1(vue@3.5.25(typescript@5.4.5))
@@ -1044,9 +1044,9 @@ packages:
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
-  '@tuanhuydev/odx-render@file:vendor/tuanhuydev-odx-render-0.1.0.tgz':
-    resolution: {integrity: sha512-M7GcY5nUnKQXEvThyiFG7vlJcw2p7wmkyFpLW4XPP8XD8O1G8l2cpxFCuBUtyFvhP26sobpPJrwEpW6hqFkcNA==, tarball: file:vendor/tuanhuydev-odx-render-0.1.0.tgz}
-    version: 0.1.0
+  '@tuanhuydev/odx-render@file:vendor/tuanhuydev-odx-render-0.1.1.tgz':
+    resolution: {integrity: sha512-cUfBEH3iBe1Az3KzfqwUFdgMJsX5y1wIKriPF5L4xXMiivcYzkOjkOTkL3XZqrmuPPCET45yZbLgr3H5YiQgqg==, tarball: file:vendor/tuanhuydev-odx-render-0.1.1.tgz}
+    version: 0.1.1
     engines: {node: '>=18'}
     peerDependencies:
       mermaid: '>=10'
@@ -3929,7 +3929,7 @@ snapshots:
       '@tanstack/virtual-core': 3.13.23
       vue: 3.5.25(typescript@5.4.5)
 
-  '@tuanhuydev/odx-render@file:vendor/tuanhuydev-odx-render-0.1.0.tgz(mermaid@12.4.1)':
+  '@tuanhuydev/odx-render@file:vendor/tuanhuydev-odx-render-0.1.1.tgz(mermaid@12.4.1)':
     dependencies:
       highlight.js: 11.12.0
       marked: 16.4.2

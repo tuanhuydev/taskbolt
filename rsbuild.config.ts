@@ -102,5 +102,8 @@ export default defineConfig({
 	dev: {
 		hmr: true,
 		liveReload: true,
+		// Lazy compilation posts its trigger to the page origin (the shell's dev server)
+		// when taskbolt runs as a federated remote, so async chunks (e.g. mermaid) never build.
+		lazyCompilation: false,
 	},
 });

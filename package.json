@@ -18,7 +18,7 @@
     "@lexical/list": "^0.17.1",
     "@lexical/markdown": "^0.17.1",
     "@lexical/rich-text": "^0.17.1",
-    "@tuanhuydev/odx-render": "file:vendor/tuanhuydev-odx-render-0.1.0.tgz",
+    "@tuanhuydev/odx-render": "file:vendor/tuanhuydev-odx-render-0.1.1.tgz",
     "@vueuse/core": "^14.2.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
