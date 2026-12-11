@@ -19,7 +19,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useApiClient } from '@/shared/composables/useShellServices';
 import { useProjectRouteSync } from '@/shared/composables/useProjectRouteSync';
-import { useUserStore } from '@/configs/store';
+import { useCurrentUser } from '@/shared/composables/useCurrentUser';
 import { getSprints } from '@/shared/services/sprint.service';
 import { getTasks, updateTask } from '@/shared/services/task.service';
 import { SprintStatus } from '@/shared/types/sprint';
@@ -32,7 +32,7 @@ import MyTasks from './MyTasks.vue';
 import ActivityFeed from './ActivityFeed.vue';
 
 const apiClient = useApiClient();
-const { user } = useUserStore();
+const { user } = useCurrentUser();
 
 useProjectRouteSync();
 
@@ -41,8 +41,8 @@ const sprintTasks = ref<Task[]>([]);
 const isLoading = ref(false);
 
 const myTasks = computed(() =>
-  user?.id
-    ? sprintTasks.value.filter(t => t.assigneeId === user.id)
+  user.value?.id
+    ? sprintTasks.value.filter(t => t.assigneeId === user.value?.id)
     : [],
 );
 

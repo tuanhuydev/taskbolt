@@ -92,7 +92,7 @@
       <div class="flex flex-col gap-0.5 flex-none">
         <span
           class="text-[11px] font-bold uppercase tracking-widest text-slate-400"
-          >Days left</span
+          >{{ t("activeSprint.daysLeft") }}</span
         >
         <span class="text-lg font-bold font-mono text-foreground">{{
           daysLeft

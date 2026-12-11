@@ -1,4 +1,10 @@
 import { defineConfig } from "@rsbuild/core";
+
+// Dev falls back to a local API; a production build must be pointed explicitly.
+const isProd = process.env.NODE_ENV === "production";
+if (isProd && !process.env.APP_AUTH_URL) {
+	throw new Error("APP_AUTH_URL must be set for production builds");
+}
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
 

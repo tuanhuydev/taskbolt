@@ -1,4 +1,5 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import { ApiClient } from "@/shared/types/shell-services";
 import { Task, CreateTaskPayload, UpdateTaskPayload } from "@/shared/types/task";
 
@@ -8,7 +9,7 @@ interface TaskResponse {
 }
 
 export const getTasks = async (apiClient: ApiClient, filter: Record<string, unknown> = {}) => {
-  const queryParams = new URLSearchParams(filter as Record<string, string>).toString();
+  const queryParams = buildQuery(filter);
   try {
     const response = await apiClient.request(`${APP_AUTH_URL}/tasks${queryParams ? `?${queryParams}` : ""}`, {
       method: "GET",
@@ -31,7 +32,7 @@ export const getTasks = async (apiClient: ApiClient, filter: Record<string, unkn
 
 export const getTaskById = async (apiClient: ApiClient, taskId: string): Promise<Task> => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/tasks/${taskId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/tasks/${encodeURIComponent(taskId)}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
@@ -64,7 +65,7 @@ export const updateTask = async (
   data: Omit<UpdateTaskPayload, "id">,
 ): Promise<Task> => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/tasks/${taskId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/tasks/${encodeURIComponent(taskId)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -79,7 +80,7 @@ export const updateTask = async (
 
 export const deleteTask = async (apiClient: ApiClient, taskId: string): Promise<void> => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/tasks/${taskId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/tasks/${encodeURIComponent(taskId)}`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
     });

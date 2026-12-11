@@ -23,20 +23,20 @@
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem @select="wiki.createPage(node.id)">
+          <DropdownMenuItem :disabled="wiki.busy.value" @select="wiki.createPage(node.id)">
             <Plus class="h-4 w-4" />{{ t("wiki.newChildPage") }}
           </DropdownMenuItem>
-          <DropdownMenuItem :disabled="isFirst" @select="wiki.moveBy(node.id, -1)">
+          <DropdownMenuItem :disabled="isFirst || wiki.busy.value" @select="wiki.moveBy(node.id, -1)">
             <ArrowUp class="h-4 w-4" />{{ t("wiki.moveUp") }}
           </DropdownMenuItem>
-          <DropdownMenuItem :disabled="isLast" @select="wiki.moveBy(node.id, 1)">
+          <DropdownMenuItem :disabled="isLast || wiki.busy.value" @select="wiki.moveBy(node.id, 1)">
             <ArrowDown class="h-4 w-4" />{{ t("wiki.moveDown") }}
           </DropdownMenuItem>
-          <DropdownMenuItem v-if="node.parentId" @select="wiki.moveToTop(node.id)">
+          <DropdownMenuItem v-if="node.parentId" :disabled="wiki.busy.value" @select="wiki.moveToTop(node.id)">
             <CornerLeftUp class="h-4 w-4" />{{ t("wiki.moveToTop") }}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem class="text-destructive" @select="emit('delete', node)">
+          <DropdownMenuItem class="text-destructive" :disabled="wiki.busy.value" @select="emit('delete', node)">
             <Trash2 class="h-4 w-4" />{{ t("wiki.delete") }}
           </DropdownMenuItem>
         </DropdownMenuContent>

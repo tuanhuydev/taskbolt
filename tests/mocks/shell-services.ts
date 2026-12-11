@@ -27,17 +27,17 @@ export const mockI18n = {
 
 export const mockShellServices: ShellServiceRegistry = {
   get: vi.fn((name: string) => {
-    if (name === 'ApiClient' || name === 'apiClient') return mockApiClient;
-    if (name === 'ToastService' || name === 'toastService' || name === 'toast') return mockToastService;
+    if (name === 'apiClient') return mockApiClient;
+    if (name === 'toast') return mockToastService;
     if (name === 'i18n') return mockI18n;
     return null;
   }),
   has: vi.fn(() => true),
-  list: vi.fn(() => ['ApiClient', 'ToastService', 'i18n']),
+  list: vi.fn(() => ['apiClient', 'toast', 'i18n']),
   getMetadata: vi.fn(() => null),
   getRegistryInfo: vi.fn(() => ({
     version: '1.0.0',
-    availableServices: ['ApiClient', 'ToastService', 'i18n'],
+    availableServices: ['apiClient', 'toast', 'i18n'],
   })),
 };
 

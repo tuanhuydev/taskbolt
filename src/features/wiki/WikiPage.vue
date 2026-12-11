@@ -10,8 +10,7 @@
         <WikiTree />
       </aside>
       <section class="min-w-0 rounded-lg border bg-white p-6">
-        <p v-if="!wiki.loaded.value" class="text-sm text-muted-foreground">{{ t("common.loading") }}</p>
-        <router-view v-else />
+        <router-view />
       </section>
     </div>
   </div>
@@ -32,7 +31,12 @@ useProjectRouteSync();
 const { t } = useTaskboltTranslation();
 const route = useRoute();
 const router = useRouter();
-const { selectedProjectId } = useProjectContext();
+const { selectedProjectId, setSelectedProjectId } = useProjectContext();
+
+// Seed the project from the URL synchronously so the first page-list request
+// starts with the first render instead of after useProjectRouteSync's onMounted.
+const routeProjectId = (route.params.projectId as string | undefined) || null;
+if (routeProjectId && !selectedProjectId.value) setSelectedProjectId(routeProjectId);
 
 const wiki = provideWikiContext(selectedProjectId);
 

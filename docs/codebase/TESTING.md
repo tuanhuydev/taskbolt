@@ -193,16 +193,16 @@ import { vi } from 'vitest'
 
 export const mockShellServices = {
   get: vi.fn((name: string) => {
-    if (name === 'ApiClient') return mockApiClient
-    if (name === 'ToastService') return mockToastService
+    if (name === 'apiClient') return mockApiClient
+    if (name === 'toast') return mockToastService
     return null
   }),
   has: vi.fn(() => true),
-  list: vi.fn(() => ['ApiClient', 'ToastService', 'i18n']),
+  list: vi.fn(() => ['apiClient', 'toast', 'i18n']),
   getMetadata: vi.fn(() => null),
   getRegistryInfo: vi.fn(() => ({
     version: '1.0.0',
-    availableServices: ['ApiClient', 'ToastService', 'i18n']
+    availableServices: ['apiClient', 'toast', 'i18n']
   }))
 }
 

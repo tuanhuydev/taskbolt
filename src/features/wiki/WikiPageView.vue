@@ -65,22 +65,32 @@ const formattedUpdatedAt = computed(() =>
   page.value ? new Date(page.value.updatedAt).toLocaleString() : "",
 );
 
+// Each load gets a token; only the latest request may write state.
+let loadSeq = 0;
+
 async function load() {
+  const token = ++loadSeq;
   const slug = route.params.slug as string | undefined;
   const projectId = selectedProjectId.value;
-  if (!apiClient || !slug || !projectId) return;
-  loading.value = true;
   page.value = null;
   toc.value = [];
+  if (!apiClient || !slug || !projectId) {
+    loading.value = false;
+    return;
+  }
+  loading.value = true;
+  const isCurrent = () =>
+    token === loadSeq && route.params.slug === slug && selectedProjectId.value === projectId;
   try {
     const result = await getWikiPageBySlug(apiClient, projectId, slug);
-    // Ignore a stale response if the user navigated on meanwhile.
-    if (route.params.slug === slug) page.value = result;
+    if (isCurrent()) page.value = result;
   } catch (error) {
-    console.error("Error loading wiki page:", error);
-    if (route.params.slug === slug) toast.error(t("wiki.loadFailed"));
+    if (isCurrent()) {
+      console.error("Error loading wiki page:", error);
+      toast.error(t("wiki.loadFailed"));
+    }
   } finally {
-    if (route.params.slug === slug) loading.value = false;
+    if (token === loadSeq) loading.value = false;
   }
 }
 

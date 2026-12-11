@@ -20,6 +20,46 @@ export function getShellServiceRegistry(): ShellServiceRegistry | null {
 	return window.__SHELL_SERVICES__ || null;
 }
 
+/** Canonical registry names first; legacy aliases are a silent fallback. */
+const SERVICE_NAMES = {
+	apiClient: ["apiClient", "ApiClient", "api"],
+	toast: ["toast", "ToastService", "toastService"],
+} as const;
+
+type ResolvableService = keyof typeof SERVICE_NAMES;
+
+// Resolved services per registry, so lookups (and failure logs) happen once.
+const resolvedCache = new WeakMap<ShellServiceRegistry, Map<ResolvableService, unknown>>();
+const warnedMissing = new Set<ResolvableService>();
+
+function resolveService<T>(registry: ShellServiceRegistry, key: ResolvableService): T | null {
+	let cache = resolvedCache.get(registry);
+	if (!cache) {
+		cache = new Map();
+		resolvedCache.set(registry, cache);
+	}
+	if (cache.has(key)) return cache.get(key) as T;
+
+	for (const name of SERVICE_NAMES[key]) {
+		const service = registry.get<T>(name);
+		if (service) {
+			cache.set(key, service);
+			return service;
+		}
+	}
+
+	if (!warnedMissing.has(key)) {
+		warnedMissing.add(key);
+		console.warn(`[useShellServices] "${key}" not found. Available:`, registry.list?.());
+	}
+	return null;
+}
+
+/** Test hook: forget cached lookups and one-time warnings. */
+export function resetShellServiceCache() {
+	warnedMissing.clear();
+}
+
 /**
  * Composable to access shell services
  * Use this in any Vue component to access shell services
@@ -29,61 +69,17 @@ export function useShellServices() {
 	const injectedServices = inject(SHELL_SERVICES_KEY, null);
 	const registry = injectedServices || getShellServiceRegistry();
 
-	if (!registry) {
-		console.warn("Shell services are not available");
-	}
-
 	return {
 		registry,
 
-		/**
-		 * Get Toast Service
-		 */
+		/** Get Toast Service (canonical name: `toast`). */
 		getToastService(): ToastService | null {
-			if (!registry) return null;
-
-			// Try common service names
-			const possibleNames = ["ToastService", "toastService", "toast"];
-			for (const name of possibleNames) {
-				const service = registry.get<ToastService>(name);
-				if (service) {
-					if (import.meta.env.DEV) {
-						console.log(`[useShellServices] Found ToastService as "${name}"`);
-					}
-					return service;
-				}
-			}
-
-			console.warn(
-				"[useShellServices] ToastService not found. Available:",
-				registry.list?.(),
-			);
-			return null;
+			return registry ? resolveService<ToastService>(registry, "toast") : null;
 		},
 
-		/**
-		 * Get API Client
-		 */
+		/** Get API Client (canonical name: `apiClient`). */
 		getApiClient(): ApiClient | null {
-			if (!registry) return null;
-
-			// Try common service names
-			const possibleNames = ["ApiClient", "apiClient", "api"];
-			for (const name of possibleNames) {
-				const service = registry.get<ApiClient>(name);
-				if (service) {
-					if (import.meta.env.DEV) {
-						console.log(`[useShellServices] Found ApiClient as "${name}"`);
-					}
-					return service;
-				}
-			}
-
-			console.warn(
-				"[useShellServices] ApiClient not found. Available:",
-				registry.list?.(),
-			);
-			return null;
+			return registry ? resolveService<ApiClient>(registry, "apiClient") : null;
 		},
 
 		/**
@@ -167,7 +163,6 @@ export function useToast() {
 	const toast = getToastService();
 
 	if (!toast) {
-		console.warn("ToastService is not available");
 		// Return no-op functions as fallback
 		return {
 			notify: () => {},
@@ -183,11 +178,5 @@ export function useToast() {
 
 export function useApiClient() {
 	const { getApiClient } = useShellServices();
-	const apiClient = getApiClient();
-
-	if (!apiClient) {
-		console.warn("ApiClient is not available");
-	}
-
-	return apiClient;
+	return getApiClient();
 }

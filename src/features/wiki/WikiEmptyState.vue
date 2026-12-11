@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col items-center gap-3 py-12 text-center">
+  <div v-if="wiki.loaded.value" class="flex flex-col items-center gap-3 py-12 text-center">
     <BookOpen class="h-10 w-10 text-muted-foreground" />
     <h3 class="text-lg font-semibold">{{ t("wiki.emptyTitle") }}</h3>
     <p class="text-sm text-muted-foreground">{{ t("wiki.emptyHint") }}</p>

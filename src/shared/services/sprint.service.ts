@@ -1,4 +1,5 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import { ApiClient } from "@/shared/types/shell-services";
 import {
   Sprint,
@@ -38,9 +39,7 @@ export const getSprints = async (
   apiClient: ApiClient,
   filter: Record<string, unknown> = {},
 ) => {
-  const queryParams = new URLSearchParams(
-    filter as Record<string, string>,
-  ).toString();
+  const queryParams = buildQuery(filter);
   try {
     const response = await apiClient.request(
       `${APP_AUTH_URL}/sprints${queryParams ? `?${queryParams}` : ""}`,
@@ -96,7 +95,7 @@ export const updateSprint = async (
 ) => {
   try {
     const response = await apiClient.request(
-      `${APP_AUTH_URL}/sprints/${sprintId}`,
+      `${APP_AUTH_URL}/sprints/${encodeURIComponent(sprintId)}`,
       {
         method: "PATCH",
         headers: {
@@ -121,7 +120,7 @@ export const updateSprint = async (
 export const deleteSprint = async (apiClient: ApiClient, sprintId: string) => {
   try {
     const response = await apiClient.request(
-      `${APP_AUTH_URL}/sprints/${sprintId}`,
+      `${APP_AUTH_URL}/sprints/${encodeURIComponent(sprintId)}`,
       {
         method: "DELETE",
         headers: {

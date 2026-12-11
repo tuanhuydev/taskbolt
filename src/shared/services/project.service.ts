@@ -1,4 +1,5 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import { ApiClient } from "@/shared/types/shell-services";
 import { Project, CreateProjectPayload, UpdateProjectPayload } from "@/shared/types/project";
 
@@ -8,7 +9,7 @@ interface ProjectResponse {
 }
 
 export const getProjects = async (apiClient: ApiClient, filter: Record<string, unknown> = {}) => {
-  const queryParams = new URLSearchParams(filter as Record<string, string>).toString();
+  const queryParams = buildQuery(filter);
   try {
     const response = await apiClient.request(`${APP_AUTH_URL}/projects${queryParams ? `?${queryParams}` : ''}`, {
       method: "GET",
@@ -31,7 +32,7 @@ export const getProjects = async (apiClient: ApiClient, filter: Record<string, u
 
 export const getProjectById = async (apiClient: ApiClient, projectId: string) => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/projects/${projectId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/projects/${encodeURIComponent(projectId)}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -78,7 +79,7 @@ export const updateProject = async (
   data: UpdateProjectPayload,
 ) => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/projects/${projectId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/projects/${encodeURIComponent(projectId)}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",

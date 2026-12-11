@@ -1,7 +1,7 @@
 <template>
   <div class="bg-white border border-border rounded-xl overflow-hidden">
     <div class="px-5 py-4 border-b border-border">
-      <span class="font-bold text-[14px] text-foreground">Team activity</span>
+      <span class="font-bold text-[14px] text-foreground">{{ t("home.teamActivity") }}</span>
     </div>
     <div class="flex flex-col py-1.5">
       <div
@@ -24,13 +24,17 @@
         <span
           class="inline-flex items-center h-[18px] px-1.5 rounded-full text-[10px] font-bold uppercase tracking-[.02em] flex-none mt-0.5"
           :class="item.chipClasses"
-        >{{ item.type }}</span>
+        >{{ t(`home.activity${item.type[0].toUpperCase()}${item.type.slice(1)}`) }}</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useTaskboltTranslation } from '@/shared/composables/useShellServices';
+
+const { t } = useTaskboltTranslation();
+
 const activity = [
   { id: 1, initials: 'RK', avatarBg: 'bg-[#2563eb]',  who: 'Ravi Kapoor',  action: 'moved CHK-233 to In progress',           when: '2 min ago',  type: 'move',  chipClasses: 'bg-blue-50 text-blue-700' },
   { id: 2, initials: 'SM', avatarBg: 'bg-[#b45309]', who: 'Sofia Marsh',  action: 'completed CHK-230 Order summary redesign', when: '18 min ago', type: 'done',  chipClasses: 'bg-green-50 text-green-700' },

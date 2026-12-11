@@ -54,7 +54,7 @@ import {
   DropdownMenuItem,
 } from "@/shared/components/ui/dropdown-menu";
 import { Button } from "@/shared/components/ui/button";
-import { useApiClient, useTaskboltTranslation } from "@/shared/composables/useShellServices";
+import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
 import { useProjectContext } from "@/shared/composables/useProject";
 import type { Project } from "@/shared/types/project";
 import { getProjects } from "@/shared/services";
@@ -66,6 +66,7 @@ const props = defineProps<{
 const { t } = useTaskboltTranslation();
 const { selectedProjectId, setSelectedProjectId } = useProjectContext();
 const apiClient = useApiClient();
+const toast = useToast();
 
 const projects = ref<Project[]>([]);
 const isLoadingProjects = ref(false);
@@ -83,7 +84,6 @@ const options = computed<{ id: string | null; name: string }[]>(() => [
 
 async function fetchProjects() {
   if (!apiClient) {
-    console.error("ApiClient is not available");
     return;
   }
   isLoadingProjects.value = true;
@@ -91,6 +91,7 @@ async function fetchProjects() {
     projects.value = await getProjects(apiClient);
   } catch (error) {
     console.error("Failed to fetch projects:", error);
+    toast.error(t("sidebar.projectsLoadFailed"));
   } finally {
     isLoadingProjects.value = false;
   }

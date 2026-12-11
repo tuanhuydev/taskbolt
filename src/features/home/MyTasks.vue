@@ -2,8 +2,8 @@
   <div class="bg-white border border-border rounded-xl overflow-hidden">
     <div class="px-5 py-4 border-b border-border flex items-center justify-between">
       <div class="flex flex-col gap-0.5">
-        <span class="font-bold text-[14px] text-foreground">My tasks</span>
-        <span class="text-[12px] text-muted-foreground">Assigned to you in active sprint</span>
+        <span class="font-bold text-[14px] text-foreground">{{ t("home.myTasks") }}</span>
+        <span class="text-[12px] text-muted-foreground">{{ t("home.myTasksSubtitle") }}</span>
       </div>
       <span class="inline-flex items-center justify-center min-w-5.5 h-5.5 px-1.5 rounded-full bg-slate-100 font-bold text-[11px] font-mono text-foreground">
         {{ pendingCount }}
@@ -18,7 +18,7 @@
     </div>
 
     <div v-else-if="!tasks.length" class="flex items-center justify-center py-12 text-sm text-muted-foreground">
-      No tasks assigned to you
+      {{ t("home.noTasks") }}
     </div>
 
     <div v-else class="flex flex-col">
@@ -67,8 +67,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useTaskboltTranslation } from '@/shared/composables/useShellServices';
 import { type Task, TaskStatus, TaskType, TaskPriority } from '@/shared/types/task';
 import { taskTypeClasses, taskPriorityStyle, formatTicketId } from '@/shared/lib/task-display';
+
+const { t } = useTaskboltTranslation();
 
 const props = defineProps<{
   tasks: Task[];

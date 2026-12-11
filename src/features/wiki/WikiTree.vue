@@ -2,12 +2,19 @@
   <nav :aria-label="t('wiki.pages')">
     <div class="mb-2 flex items-center justify-between px-1">
       <span class="text-xs font-semibold uppercase text-muted-foreground">{{ t("wiki.pages") }}</span>
-      <Button variant="ghost" size="xs" :title="t('wiki.newPage')" @click="wiki.createPage(null)">
+      <Button variant="ghost" size="xs" :disabled="wiki.busy.value" :title="t('wiki.newPage')" @click="wiki.createPage(null)">
         <Plus />
       </Button>
     </div>
 
-    <ul v-if="wiki.tree.value.length">
+    <div v-if="wiki.error.value && !wiki.loaded.value" class="flex flex-col items-start gap-2 px-1" role="alert">
+      <p class="text-sm text-muted-foreground">{{ t("wiki.loadFailed") }}</p>
+      <Button variant="outline" size="sm" :disabled="wiki.loading.value" @click="wiki.reload()">{{ t("wiki.retry") }}</Button>
+    </div>
+    <div v-else-if="!wiki.loaded.value" class="flex flex-col gap-2 px-1" role="status" :aria-label="t('wiki.loadingPages')">
+      <div v-for="i in 4" :key="i" class="h-5 animate-pulse rounded bg-slate-100"></div>
+    </div>
+    <ul v-else-if="wiki.tree.value.length">
       <WikiTreeItem
         v-for="(node, index) in wiki.tree.value"
         :key="node.id"
