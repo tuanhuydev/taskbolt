@@ -37,10 +37,11 @@
           >
             {{ t("taskForm.descriptionLabel") }}
           </span>
-          <div
-            class="prose prose-sm max-w-none text-foreground bg-muted/20 rounded-lg py-3 text-sm"
-            v-html="renderMarkdown(task.description)"
-          ></div>
+          <OdxContent
+            inherit
+            class="max-w-none text-foreground bg-muted/20 rounded-lg py-3 text-sm"
+            :html="renderMarkdown(task.description)"
+          />
         </div>
 
         <div class="space-y-2">
@@ -163,10 +164,11 @@
                       </Button>
                     </div>
                   </div>
-                  <div
-                    class="prose prose-sm max-w-none bg-muted/40 border rounded-md px-3 py-2 text-sm text-foreground wrap-break-word"
-                    v-html="renderMarkdown(comment.content)"
-                  ></div>
+                  <OdxContent
+                    inherit
+                    class="max-w-none bg-muted/40 border rounded-md px-3 py-2 text-sm text-foreground wrap-break-word"
+                    :html="renderMarkdown(comment.content)"
+                  />
                 </div>
               </div>
             </div>
@@ -393,6 +395,7 @@ import {
 } from "@/shared/composables/useShellServices";
 import { formatDate } from "@/shared/lib/date";
 import { renderMarkdown } from "@/shared/lib/markdown";
+import { OdxContent } from "@/shared/components/odx-content";
 import { decodeJwtPayload } from "@/shared/lib/jwt";
 import { getComments, createComment, updateComment, deleteComment } from "@/shared/services";
 import { Pencil, Trash2 } from "lucide-vue-next";

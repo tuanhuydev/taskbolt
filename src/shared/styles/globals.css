@@ -167,7 +167,7 @@ body {
   color: hsl(var(--foreground));
 }
 
-/* Rendered Markdown (see shared/lib/markdown.ts) */
+/* MarkdownEditor content (rendered content uses @tuanhuydev/odx-render styles) */
 .prose ul,
 .prose ol {
   padding-left: 1.25rem;
