@@ -29,7 +29,7 @@
     <div v-if="!readonly" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div>
         <p class="mb-1.5 text-xs font-medium text-muted-foreground">{{ t("wiki.contentLabel") }}</p>
-        <MarkdownEditor v-model="content" />
+        <MarkdownEditor v-model="content" mode="source" />
       </div>
       <div class="min-w-0">
         <p class="mb-1.5 text-xs font-medium text-muted-foreground">{{ t("wiki.preview") }}</p>
@@ -132,6 +132,13 @@ async function load() {
     page.value = result;
     title.value = result.title;
     content.value = result.content;
+    // Reached through an old slug (the page was renamed): canonicalise the URL.
+    if (result.slug && result.slug !== slug) {
+      void router.replace({
+        name: "wiki-page-edit",
+        params: { ...route.params, slug: result.slug },
+      });
+    }
   } catch (error) {
     if (!isCurrent()) return;
     console.error("Error loading wiki page:", error);
@@ -144,10 +151,14 @@ async function load() {
 watch(() => [route.params.slug, selectedProjectId.value], load, { immediate: true });
 
 function backToView(slug: string) {
-  router.push({
+  // A rename changes the slug: the old edit URL is dead, so replace it
+  // rather than leaving it in history.
+  const location = {
     name: "wiki-page",
     params: { projectId: selectedProjectId.value ?? undefined, slug },
-  });
+  };
+  if (slug !== route.params.slug) void router.replace(location);
+  else void router.push(location);
 }
 
 function cancel() {
