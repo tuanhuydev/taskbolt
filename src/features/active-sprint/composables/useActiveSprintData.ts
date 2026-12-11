@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from "vue";
+import { computed, ref, shallowRef, type Ref } from "vue";
 import { useShellServices } from "@/shared/composables/useShellServices";
 import { useProjectTasks } from "@/shared/composables/useProjectTasks";
 import { getSprints, getProjectMembers } from "@/shared/services";
@@ -12,8 +12,8 @@ import type { ProjectMember } from "@/shared/types/member";
 export function useActiveSprintData(selectedProjectId: Ref<string | null>) {
   const { getApiClient } = useShellServices();
 
-  const activeSprint = ref<Sprint | null>(null);
-  const members = ref<ProjectMember[]>([]);
+  const activeSprint = shallowRef<Sprint | null>(null);
+  const members = shallowRef<ProjectMember[]>([]);
   const isLoading = ref(false);
 
   // Board tasks are scoped to the active sprint (resolved in loadData), not

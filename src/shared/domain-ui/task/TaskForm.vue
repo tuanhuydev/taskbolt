@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, watch, useTemplateRef } from "vue";
 import {
   Drawer,
   DrawerContent,
@@ -61,7 +61,7 @@ const isEditMode = computed(() => {
   return !!(props.initialData && props.initialData.id);
 });
 
-const formFieldsRef = ref<InstanceType<typeof TaskFormFields> | null>(null);
+const formFieldsRef = useTemplateRef<InstanceType<typeof TaskFormFields>>("formFieldsRef");
 
 // Reset form when opening for a new task is handled by TaskFormFields internally
 watch(

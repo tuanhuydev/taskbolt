@@ -97,6 +97,12 @@ export function useSprintTaskActions(opts: {
     }
   }
 
+  function setStatus(index: number, status: TaskStatus) {
+    const next = tasks.value.slice();
+    next[index] = { ...next[index], status };
+    tasks.value = next;
+  }
+
   /** Optimistic status change from a board drop; rolls back on failure. */
   async function moveTask(taskId: string, targetStatus: TaskStatus) {
     const toastService = getToastService();
@@ -105,9 +111,10 @@ export function useSprintTaskActions(opts: {
     if (taskIdx === -1) return;
 
     const originalStatus = tasks.value[taskIdx].status;
-    // Mutate the moved task in place rather than mapping the whole array —
-    // avoids recomputing every derived stat/column for the n-1 unrelated tasks.
-    tasks.value[taskIdx] = { ...tasks.value[taskIdx], status: targetStatus };
+    // `tasks` is a shallowRef (replaced wholesale, never deep-proxied), so the
+    // update swaps in a copied array with only the moved task re-created —
+    // the n-1 unrelated task objects keep their identity.
+    setStatus(taskIdx, targetStatus);
 
     try {
       await writes.updateTask(taskId, { status: targetStatus });
@@ -115,10 +122,7 @@ export function useSprintTaskActions(opts: {
       console.error("Failed to move task:", err);
       const rollbackIdx = tasks.value.findIndex((task) => task.id === taskId);
       if (rollbackIdx !== -1) {
-        tasks.value[rollbackIdx] = {
-          ...tasks.value[rollbackIdx],
-          status: originalStatus,
-        };
+        setStatus(rollbackIdx, originalStatus);
       }
       toastService?.error(t("toast.taskUpdateFailed"));
     }

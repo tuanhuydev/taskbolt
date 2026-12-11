@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, onWatcherCleanup, watch } from 'vue';
 import { Pencil, Trash2 } from 'lucide-vue-next';
 import {
   useShellServices,
@@ -125,9 +125,19 @@ onMounted(fetchMembers);
 // projectId can change live (e.g. Configure home reuses this bound to the
 // sidebar's selectedProjectId), unlike ProjectDetailPage where it only ever
 // changed via a route change that remounts the whole page.
-watch(() => props.projectId, fetchMembers);
+watch(
+  () => props.projectId,
+  () => {
+    // Vue 3.5 onWatcherCleanup: ignore the members response of the previous project.
+    let stale = false;
+    onWatcherCleanup(() => {
+      stale = true;
+    });
+    return fetchMembers(() => stale);
+  },
+);
 
-async function fetchMembers() {
+async function fetchMembers(isStale: () => boolean = () => false) {
   const apiClient = getApiClient();
   if (!apiClient) {
     error.value = t('toast.apiClientUnavailable');
@@ -139,11 +149,14 @@ async function fetchMembers() {
   error.value = null;
 
   try {
-    members.value = await getProjectMembers(apiClient, props.projectId);
+    const result = await getProjectMembers(apiClient, props.projectId);
+    if (isStale()) return;
+    members.value = result;
   } catch (err) {
+    if (isStale()) return;
     error.value = err instanceof Error ? err.message : t('toast.genericError');
   } finally {
-    loading.value = false;
+    if (!isStale()) loading.value = false;
   }
 }
 

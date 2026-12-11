@@ -90,7 +90,7 @@ src/shared/services/project.service.ts
 **High-value component test targets:**
 
 ```vue
-src/shared/components/ui/button/Button.vue      // Variant combinations
+src/shared/components/ui/button/BaseButton.vue      // Variant combinations
 src/features/backlogs/TaskForm.vue              // Form validation
 src/features/backlogs/TaskFormFields.vue        // Field interactions
 src/shared/components/ui/task-item/TaskItem.vue // Display logic

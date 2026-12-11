@@ -1,4 +1,4 @@
-export { default as Dialog } from "./Dialog.vue";
+export { default as Dialog } from "./BaseDialog.vue";
 export { default as DialogTrigger } from "./DialogTrigger.vue";
 export { default as DialogPortal } from "./DialogPortal.vue";
 export { default as DialogOverlay } from "./DialogOverlay.vue";

@@ -84,7 +84,7 @@ Components wrap Reka UI / Radix Vue primitives with Tailwind classes:
 </Primitive>
 ```
 
-(Source: src/shared/components/ui/button/Button.vue)
+(Source: src/shared/components/ui/button/BaseButton.vue)
 
 **Pattern:**
 - Base: Headless primitive from `reka-ui`

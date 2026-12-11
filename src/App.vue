@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import type { Plugin } from "vue";
-import { getCurrentInstance, ref } from "vue";
+import { getCurrentInstance, useTemplateRef } from "vue";
 import { useColorMode } from "@/shared/composables/useColorMode";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import AppLayout from "@/shared/components/layout/AppLayout.vue";
@@ -23,7 +23,7 @@ withDefaults(defineProps<{ appBarSlot?: HTMLElement | null }>(), {
 });
 
 // Follow the shell's light/dark mode live (see useColorMode).
-const rootEl = ref<HTMLElement | null>(null);
+const rootEl = useTemplateRef<HTMLElement>("rootEl");
 useColorMode(rootEl);
 
 const app = getCurrentInstance()!.appContext.app;

@@ -1,18 +1,4 @@
 import { createRouter, createWebHistory } from "vue-router";
-import ActiveSprintPage from "@/features/active-sprint/ActiveSprintPage.vue";
-import BacklogsPage from "@/features/backlogs/BacklogsPage.vue";
-import TaskDetailPage from "@/features/backlogs/TaskDetailPage.vue";
-import TaskLinkPage from "@/features/backlogs/TaskLinkPage.vue";
-import ReportsPage from "@/features/reports/ReportsPage.vue";
-import ConfigurePage from "@/features/configure/ConfigurePage.vue";
-import ConfigureHomePage from "@/features/configure/ConfigureHomePage.vue";
-import ConfigureProjectsPage from "@/features/configure/ConfigureProjectsPage.vue";
-import ProjectDetailPage from "@/features/projects/ProjectDetailPage.vue";
-import WikiPage from "@/features/wiki/WikiPage.vue";
-import WikiEmptyState from "@/features/wiki/WikiEmptyState.vue";
-import WikiPageView from "@/features/wiki/WikiPageView.vue";
-import WikiPageEdit from "@/features/wiki/WikiPageEdit.vue";
-import HomePage from "@/features/home/HomePage.vue";
 
 const routes = [
 	{
@@ -26,53 +12,53 @@ const routes = [
 		// useProjectRouteSync().
 		path: "/:projectId?/home",
 		name: "home",
-		component: HomePage,
+		component: () => import("@/features/home/HomePage.vue"),
 	},
 	{
 		path: "/:projectId?/active-sprint",
 		name: "active-sprint",
-		component: ActiveSprintPage,
+		component: () => import("@/features/active-sprint/ActiveSprintPage.vue"),
 	},
 	{
 		path: "/:projectId?/backlogs",
 		name: "backlogs",
-		component: BacklogsPage,
+		component: () => import("@/features/backlogs/BacklogsPage.vue"),
 	},
 	{
 		// Dedicated, shareable task detail page — separate from the
 		// `backlogs?task=<id>` drawer used for quick access from the list.
 		path: "/:projectId?/backlogs/:taskId",
 		name: "task-detail",
-		component: TaskDetailPage,
+		component: () => import("@/features/backlogs/TaskDetailPage.vue"),
 	},
 	{
 		// Deep link: resolves a bare task id to its project, then redirects
 		// into Backlogs with that task pre-selected.
 		path: "/tasks/:taskId",
 		name: "task-link",
-		component: TaskLinkPage,
+		component: () => import("@/features/backlogs/TaskLinkPage.vue"),
 	},
 	{
 		path: "/:projectId?/reports",
 		name: "reports",
-		component: ReportsPage,
+		component: () => import("@/features/reports/ReportsPage.vue"),
 	},
 	{
 		// Wiki shell (tree sidebar) with the page/edit views nested inside.
 		// The index child shows the empty state; WikiPage redirects it to the
 		// first page whenever the project has any.
 		path: "/:projectId?/wiki",
-		component: WikiPage,
+		component: () => import("@/features/wiki/WikiPage.vue"),
 		children: [
-			{ path: "", name: "wiki", component: WikiEmptyState },
-			{ path: ":slug", name: "wiki-page", component: WikiPageView },
-			{ path: ":slug/edit", name: "wiki-page-edit", component: WikiPageEdit },
+			{ path: "", name: "wiki", component: () => import("@/features/wiki/WikiEmptyState.vue") },
+			{ path: ":slug", name: "wiki-page", component: () => import("@/features/wiki/WikiPageView.vue") },
+			{ path: ":slug/edit", name: "wiki-page-edit", component: () => import("@/features/wiki/WikiPageEdit.vue") },
 		],
 	},
 	{
 		path: "/configure",
 		name: "configure",
-		component: ConfigurePage,
+		component: () => import("@/features/configure/ConfigurePage.vue"),
 		children: [
 			{
 				// projectId is optional so /configure alone still resolves (the
@@ -81,17 +67,17 @@ const routes = [
 				// kept in sync with the sidebar's selected-project context.
 				path: ":projectId?",
 				name: "configure-home",
-				component: ConfigureHomePage,
+				component: () => import("@/features/configure/ConfigureHomePage.vue"),
 			},
 			{
 				path: "projects",
 				name: "project-list",
-				component: ConfigureProjectsPage,
+				component: () => import("@/features/configure/ConfigureProjectsPage.vue"),
 			},
 			{
 				path: "projects/:projectId",
 				name: "project-detail",
-				component: ProjectDetailPage,
+				component: () => import("@/features/projects/ProjectDetailPage.vue"),
 			}
 		],
 	},

@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from "vue";
+import { onWatcherCleanup, ref, watch, type Ref } from "vue";
 import { useShellServices } from "@/shared/composables/useShellServices";
 import { getProjectMembers } from "@/shared/services";
 import { decodeJwtPayload } from "@/shared/lib/jwt";
@@ -19,7 +19,8 @@ export function useProjectRole(projectId: Ref<string | null | undefined>) {
   const isAdmin = ref(false);
   const loading = ref(false);
 
-  async function refresh() {
+  // `isStale` lets the watcher below drop a response once the project changed.
+  async function refresh(isStale: () => boolean = () => false) {
     const id = projectId.value;
     if (!id) {
       isAdmin.value = false;
@@ -37,17 +38,30 @@ export function useProjectRole(projectId: Ref<string | null | undefined>) {
     loading.value = true;
     try {
       const members = await getProjectMembers(apiClient, id);
+      if (isStale()) return;
       const self = members.find((m) => m.userId === currentUserId);
       isAdmin.value = self?.role === "ADMIN";
     } catch (err) {
+      if (isStale()) return;
       console.error("Failed to resolve project role:", err);
       isAdmin.value = false;
     } finally {
-      loading.value = false;
+      if (!isStale()) loading.value = false;
     }
   }
 
-  watch(projectId, refresh, { immediate: true });
+  // Vue 3.5 onWatcherCleanup: ignore the response of a superseded run.
+  watch(
+    projectId,
+    () => {
+      let stale = false;
+      onWatcherCleanup(() => {
+        stale = true;
+      });
+      return refresh(() => stale);
+    },
+    { immediate: true },
+  );
 
   return { isAdmin, loading, refresh };
 }

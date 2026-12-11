@@ -25,7 +25,7 @@ function mountComponent() {
     global: {
       plugins: [router],
       stubs: {
-        Tooltip: { template: "<div><slot /><slot name='default' /></div>" },
+        BaseTooltip: { template: "<div><slot /><slot name='default' /></div>" },
         TooltipTrigger: { template: "<div><slot /></div>" },
         TooltipContent: true,
         DropdownMenu: true,
