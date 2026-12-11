@@ -29,7 +29,7 @@
     <div v-if="!readonly" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div>
         <p class="mb-1.5 text-xs font-medium text-muted-foreground">{{ t("wiki.contentLabel") }}</p>
-        <MarkdownEditor v-model="content" />
+        <MarkdownEditor v-model="content" mode="source" />
       </div>
       <div class="min-w-0">
         <p class="mb-1.5 text-xs font-medium text-muted-foreground">{{ t("wiki.preview") }}</p>

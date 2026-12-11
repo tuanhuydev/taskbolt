@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from "vue";
+import { ref, nextTick, onMounted, onBeforeUnmount, watch } from "vue";
 import {
   createEditor,
   $getRoot,
@@ -15,15 +15,34 @@ import { registerRichText, HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { ListNode, ListItemNode } from "@lexical/list";
 import { LinkNode } from "@lexical/link";
 import { FORMAT_TEXT_COMMAND } from "lexical";
-import { Bold, Italic, Code } from "lucide-vue-next";
+import { Bold, Italic, Code, SquareCode, Workflow, Table } from "lucide-vue-next";
+import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
+import {
+  DEFAULT_CODE_LANGUAGE,
+  DEFAULT_TABLE_SIZE,
+  insertCodeBlock,
+  insertMermaidBlock,
+  insertTable,
+  parseTableSize,
+  type InsertResult,
+} from "@/shared/lib/markdown-insert";
 import { cn } from "@/shared/lib/utils";
 import type { HTMLAttributes } from "vue";
 
-const props = defineProps<{
-  modelValue?: string;
-  placeholder?: string;
-  class?: HTMLAttributes["class"];
-}>();
+// "rich" is the Lexical editor (inline formatting only). "source" is a plain
+// markdown textarea that keeps fenced code, mermaid and tables intact, which
+// the rich editor cannot round-trip.
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string;
+    placeholder?: string;
+    class?: HTMLAttributes["class"];
+    mode?: "rich" | "source";
+  }>(),
+  { mode: "rich" },
+);
+
+const { t } = useTaskboltTranslation();
 
 const emit = defineEmits<{
   "update:modelValue": [value: string];
@@ -31,10 +50,11 @@ const emit = defineEmits<{
 
 const editorRef = ref<HTMLDivElement | null>(null);
 const editorInstance = ref<LexicalEditor | null>(null);
+const sourceRef = ref<HTMLTextAreaElement | null>(null);
 
 // Initialize editor
 onMounted(() => {
-  if (!editorRef.value) return;
+  if (props.mode !== "rich" || !editorRef.value) return;
 
   const editor = createEditor({
     namespace: "MarkdownEditor",
@@ -116,6 +136,44 @@ function formatCode() {
   if (!editorInstance.value) return;
   editorInstance.value.dispatchCommand(FORMAT_TEXT_COMMAND, "code");
 }
+
+// Source-mode block insertion, applied at the textarea selection.
+function applyInsertion(
+  build: (value: string, start: number, end: number) => InsertResult,
+) {
+  const area = sourceRef.value;
+  if (!area) return;
+  const result = build(props.modelValue ?? "", area.selectionStart, area.selectionEnd);
+  emit("update:modelValue", result.value);
+  nextTick(() => {
+    area.focus();
+    area.setSelectionRange(result.selectionStart, result.selectionEnd);
+  });
+}
+
+function addCodeBlock() {
+  const language = window.prompt(t("markdownEditor.codeLanguagePrompt"), DEFAULT_CODE_LANGUAGE);
+  if (language === null) return;
+  applyInsertion((value, start, end) => insertCodeBlock(value, start, end, language));
+}
+
+function addMermaidBlock() {
+  applyInsertion(insertMermaidBlock);
+}
+
+function addTable() {
+  const size = window.prompt(
+    t("markdownEditor.tableSizePrompt"),
+    `${DEFAULT_TABLE_SIZE.rows}x${DEFAULT_TABLE_SIZE.cols}`,
+  );
+  if (size === null) return;
+  const { rows, cols } = parseTableSize(size);
+  applyInsertion((value, start, end) => insertTable(value, start, end, rows, cols));
+}
+
+function onSourceInput(event: Event) {
+  emit("update:modelValue", (event.target as HTMLTextAreaElement).value);
+}
 </script>
 
 <template>
@@ -123,7 +181,39 @@ function formatCode() {
     :class="cn('border rounded-md overflow-hidden bg-background dark:bg-transparent', props.class)"
   >
     <!-- Toolbar -->
-    <div class="flex items-center gap-1 p-2 border-b bg-muted/30">
+    <div v-if="mode === 'source'" class="flex items-center gap-1 p-2 border-b bg-muted/30">
+      <button
+        type="button"
+        class="p-1.5 rounded hover:bg-accent hover:text-accent-foreground transition-colors"
+        data-testid="insert-code-block"
+        :title="t('markdownEditor.codeBlock')"
+        :aria-label="t('markdownEditor.codeBlock')"
+        @click="addCodeBlock"
+      >
+        <SquareCode class="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        class="p-1.5 rounded hover:bg-accent hover:text-accent-foreground transition-colors"
+        data-testid="insert-mermaid"
+        :title="t('markdownEditor.mermaid')"
+        :aria-label="t('markdownEditor.mermaid')"
+        @click="addMermaidBlock"
+      >
+        <Workflow class="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        class="p-1.5 rounded hover:bg-accent hover:text-accent-foreground transition-colors"
+        data-testid="insert-table"
+        :title="t('markdownEditor.table')"
+        :aria-label="t('markdownEditor.table')"
+        @click="addTable"
+      >
+        <Table class="h-4 w-4" />
+      </button>
+    </div>
+    <div v-else class="flex items-center gap-1 p-2 border-b bg-muted/30">
       <button
         type="button"
         class="p-1.5 rounded hover:bg-accent hover:text-accent-foreground transition-colors"
@@ -153,7 +243,17 @@ function formatCode() {
     </div>
 
     <!-- Editor content -->
+    <textarea
+      v-if="mode === 'source'"
+      ref="sourceRef"
+      :value="modelValue ?? ''"
+      :placeholder="placeholder || 'Enter description...'"
+      spellcheck="false"
+      class="block w-full min-h-50 max-h-100 resize-y bg-transparent p-3 font-mono text-sm focus:outline-none"
+      @input="onSourceInput"
+    />
     <div
+      v-else
       ref="editorRef"
       contenteditable="true"
       :class="

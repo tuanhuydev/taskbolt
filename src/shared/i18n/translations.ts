@@ -88,6 +88,13 @@ export const taskboltTranslations = {
       moveFailed: "Failed to move the page",
       renderFailed: "This page's content could not be rendered.",
     },
+    markdownEditor: {
+      codeBlock: "Insert code block",
+      mermaid: "Insert mermaid diagram",
+      table: "Insert table",
+      codeLanguagePrompt: "Code language (e.g. ts, js, python)",
+      tableSizePrompt: "Table size as rows x columns (header counts as a row)",
+    },
     home: {
       myTasks: "My tasks",
       myTasksSubtitle: "Assigned to you in active sprint",
@@ -444,6 +451,13 @@ export const taskboltTranslations = {
       deleteFailed: "Không thể xóa trang",
       moveFailed: "Không thể di chuyển trang",
       renderFailed: "Không thể hiển thị nội dung của trang này.",
+    },
+    markdownEditor: {
+      codeBlock: "Chèn khối mã",
+      mermaid: "Chèn sơ đồ mermaid",
+      table: "Chèn bảng",
+      codeLanguagePrompt: "Ngôn ngữ mã (vd: ts, js, python)",
+      tableSizePrompt: "Kích thước bảng dạng hàng x cột (hàng tiêu đề tính là một hàng)",
     },
     home: {
       myTasks: "Công việc của tôi",
