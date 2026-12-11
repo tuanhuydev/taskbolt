@@ -38,6 +38,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import type { Sprint } from '@/shared/types/sprint';
 import { type Task, TaskStatus } from '@/shared/types/task';
+import { sprintDaysLeft } from '@/shared/lib/sprint-display';
 
 const props = defineProps<{
   sprint: Sprint | null;
@@ -55,12 +56,7 @@ const todoCount = computed(() => props.tasks.filter(t => t.status === TaskStatus
 const inProgressCount = computed(() => props.tasks.filter(t => t.status === TaskStatus.IN_PROGRESS).length);
 const doneCount = computed(() => props.tasks.filter(t => t.status === TaskStatus.DONE).length);
 
-const daysLeft = computed(() => {
-  if (!props.sprint?.endDate) return 0;
-  const end = new Date(props.sprint.endDate);
-  const diff = Math.ceil((end.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  return Math.max(0, diff);
-});
+const daysLeft = computed(() => sprintDaysLeft(props.sprint?.endDate));
 
 const endLabel = computed(() => {
   if (!props.sprint?.endDate) return '—';
