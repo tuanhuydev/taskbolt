@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from "vitest";
-import { mount, flushPromises } from "@vue/test-utils";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { mount, flushPromises, enableAutoUnmount } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { ref } from "vue";
 import BacklogsPage from "@/features/backlogs/BacklogsPage.vue";
@@ -85,6 +85,11 @@ function taskTitles(wrapper: ReturnType<typeof mountComponent>): string[] {
   return wrapper.findAll("h1").map((el) => el.text());
 }
 
+
+// Wrappers share one router; leaving them mounted lets later navigations
+// patch already-detached trees (unhandled "reading 'type'" on teardown).
+enableAutoUnmount(afterEach);
+
 describe("BacklogsPage — closed tasks", () => {
   it("shows closed tasks alongside open ones by default (visibility is controlled by the Filters status selector, not a separate toggle)", async () => {
     const wrapper = mountComponent();
@@ -124,7 +129,9 @@ function mountAt(path: string) {
             setSelectedProjectId: vi.fn(),
           },
         },
-        stubs: { TaskForm: true },
+        // Only TaskDetail's props are asserted; the real drawer needs App's
+        // TooltipProvider and would throw in setup.
+        stubs: { TaskDetail: true, TaskForm: true },
       },
     }),
   );
