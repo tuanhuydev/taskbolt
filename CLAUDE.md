@@ -108,7 +108,7 @@ export const getTasks = async (apiClient: ApiClient, filter = {}) => {
 }
 ```
 
-Base URL: `APP_AUTH_URL` env var, default `http://localhost:8888` for dev only — the production build fails if it is unset. Path ids go through `encodeURIComponent`; query strings through `buildQuery()` (`@/shared/lib/query`).
+Base URL: `APP_AUTH_URL` env var, default `http://localhost:8888` for dev only — production deployments fail to build if it is unset (on Cloudflare Pages only the `main` branch is enforced; previews keep the fallback). Path ids go through `encodeURIComponent`; query strings through `buildQuery()` (`@/shared/lib/query`).
 
 ## Critical rules (from `.github/copilot-instructions.md`)
 
