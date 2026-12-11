@@ -39,7 +39,7 @@ const props = withDefaults(
     class?: HTMLAttributes["class"];
     mode?: "rich" | "source";
   }>(),
-  { mode: "rich" },
+  { modelValue: undefined, placeholder: undefined, class: undefined, mode: "rich" },
 );
 
 const { t } = useTaskboltTranslation();
