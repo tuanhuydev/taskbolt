@@ -1,9 +1,10 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import { ApiClient } from "@/shared/types/shell-services";
 import { Role } from "@/shared/types/role";
 
 export const getRoles = async (apiClient: ApiClient, tenantId?: string) => {
-  const queryParams = tenantId ? `?tenantId=${tenantId}` : "";
+  const queryParams = tenantId ? `?${buildQuery({ tenantId })}` : "";
   try {
     const response = await apiClient.request(`${APP_AUTH_URL}/roles${queryParams}`, {
       method: "GET",

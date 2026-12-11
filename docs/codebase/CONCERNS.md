@@ -117,7 +117,7 @@ if (!registry) {
 export function mount(el: string | HTMLElement) {
   const registry = getShellServiceRegistry()
   
-  if (!registry || !registry.has('ApiClient')) {
+  if (!registry || !registry.has('apiClient')) {
     throw new Error('[Taskbolt] Required shell services not available')
   }
   
@@ -241,7 +241,7 @@ const validated = TaskSchema.parse(data.tasks)
 **Problem:** Service names are hardcoded strings with no constants.
 
 ```typescript
-const possibleNames = ["ToastService", "toastService", "toast"]
+const possibleNames = ["toast", "ToastService", "toastService"] // canonical first
 ```
 
 (Source: src/shared/composables/useShellServices.ts)
@@ -255,8 +255,8 @@ const possibleNames = ["ToastService", "toastService", "toast"]
 
 ```typescript
 export const SERVICE_NAMES = {
-  TOAST: ['ToastService', 'toastService', 'toast'],
-  API_CLIENT: ['ApiClient', 'apiClient'],
+  TOAST: ['toast', 'ToastService', 'toastService'],
+  API_CLIENT: ['apiClient', 'ApiClient'],
   I18N: ['i18n', 'i18nService']
 } as const
 ```

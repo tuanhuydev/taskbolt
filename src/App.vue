@@ -15,7 +15,6 @@ import AppLayout from "@/shared/components/layout/AppLayout.vue";
 import "@/shared/styles/globals.css";
 import { shellServicesPlugin } from "@/shared/plugins/shell-services";
 import { createAppRouter } from "@/router";
-import { createPinia } from "pinia";
 
 // Absent without a shell slot (standalone), null until the element exists.
 // The explicit default stops Vue from casting a missing prop to anything else.
@@ -28,15 +27,13 @@ const rootEl = ref<HTMLElement | null>(null);
 useColorMode(rootEl);
 
 const app = getCurrentInstance()!.appContext.app;
-const pinia = createPinia()
 
-
+// Component-style mounting (no host router yet): install the router and shell
+// services here. bootstrap.ts installs them itself, so this is skipped there.
 if (!app.config.globalProperties.$router) {
   app.use(shellServicesPlugin);
-  app.use(pinia)
   const router = createAppRouter("/dashboard/taskbolt");
   app.use(router as unknown as Plugin);
-
 }
 
 </script>

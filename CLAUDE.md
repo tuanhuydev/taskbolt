@@ -28,7 +28,7 @@ This is a **Vue 3 micro-frontend remote** served via Module Federation v2 (Rsbui
 ### Entry points
 
 - `src/main.ts` — standalone dev mode, mounts to `#taskbolt`
-- `src/bootstrap.ts` — federated mode, exports `mount(el)` and `unmount()` called by the shell
+- `src/bootstrap.ts` — federated mode, exports `mount(el, { appBarSlot }?)` and `unmount()` called by the shell
 - The shell accesses this app via `dist/remoteEntry.js`
 
 ### Shell services — critical dependency
@@ -41,9 +41,9 @@ const { getApiClient, getToastService } = useShellServices()
 const apiClient = getApiClient() // ApiClient | null
 ```
 
-Services provided by shell:
-- **`ApiClient`** — HTTP with auto-auth (`apiClient.request(url, options)`)
-- **`ToastService`** — Notifications (`toast.success/error/warning/info`)
+Services provided by shell (canonical registry names; legacy `ApiClient`/`ToastService` are a silent fallback):
+- **`apiClient`** — HTTP with auto-auth (`apiClient.request(url, options)`)
+- **`toast`** — Notifications (`toast.success/error/warning/info`)
 - **`i18n`** — i18next instance (app registers `taskbolt` namespace on mount)
 
 ### Data flow
@@ -92,7 +92,7 @@ router.push('/backlogs')             // ❌
 
 ### State management
 
-No global store. State is managed via:
+No global store (no pinia). State is managed via:
 1. Component-local `ref()`/`reactive()` in `<script setup>`
 2. Composables in `src/shared/composables/`
 3. Route params via Vue Router
@@ -108,7 +108,7 @@ export const getTasks = async (apiClient: ApiClient, filter = {}) => {
 }
 ```
 
-Base URL: `APP_AUTH_URL` env var, default `http://localhost:8888`.
+Base URL: `APP_AUTH_URL` env var, default `http://localhost:8888` for dev only — production deployments fail to build if it is unset (on Cloudflare Pages only the `main` branch is enforced; previews keep the fallback). Path ids go through `encodeURIComponent`; query strings through `buildQuery()` (`@/shared/lib/query`).
 
 ## Critical rules (from `.github/copilot-instructions.md`)
 

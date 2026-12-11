@@ -1,4 +1,5 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import type { ApiClient } from "@/shared/types/shell-services";
 import type {
   CreateWikiPagePayload,
@@ -30,7 +31,7 @@ export const getWikiPages = async (apiClient: ApiClient, projectId: string) => {
 };
 
 export const getWikiPageById = async (apiClient: ApiClient, id: string) => {
-  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${id}`, {
+  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${encodeURIComponent(id)}`, {
     method: "GET",
     headers: JSON_HEADERS,
   });
@@ -45,7 +46,7 @@ export const getWikiPageBySlug = async (
   projectId: string,
   slug: string,
 ) => {
-  const query = new URLSearchParams({ projectId, slug }).toString();
+  const query = buildQuery({ projectId, slug });
   const response = await apiClient.request(
     `${APP_AUTH_URL}/wiki/by-slug?${query}`,
     { method: "GET", headers: JSON_HEADERS },
@@ -76,7 +77,7 @@ export const updateWikiPage = async (
   id: string,
   payload: UpdateWikiPagePayload,
 ) => {
-  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${id}`, {
+  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: JSON_HEADERS,
     body: JSON.stringify(payload),
@@ -93,7 +94,7 @@ export const moveWikiPage = async (
   id: string,
   payload: MoveWikiPagePayload,
 ) => {
-  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${id}/move`, {
+  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${encodeURIComponent(id)}/move`, {
     method: "POST",
     headers: JSON_HEADERS,
     body: JSON.stringify(payload),
@@ -105,7 +106,7 @@ export const moveWikiPage = async (
 };
 
 export const deleteWikiPage = async (apiClient: ApiClient, id: string) => {
-  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${id}`, {
+  const response = await apiClient.request(`${APP_AUTH_URL}/wiki/${encodeURIComponent(id)}`, {
     method: "DELETE",
     headers: JSON_HEADERS,
   });

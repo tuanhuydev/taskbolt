@@ -1,4 +1,5 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import { ApiClient } from "@/shared/types/shell-services";
 import { Comment, CreateCommentPayload, UpdateCommentPayload } from "@/shared/types/comment";
 
@@ -8,7 +9,7 @@ interface CommentResponse {
 }
 
 export const getComments = async (apiClient: ApiClient, filter: Record<string, unknown> = {}) => {
-  const queryParams = new URLSearchParams(filter as Record<string, string>).toString();
+  const queryParams = buildQuery(filter);
   try {
     const response = await apiClient.request(`${APP_AUTH_URL}/comment${queryParams ? `?${queryParams}` : ""}`, {
       method: "GET",
@@ -57,7 +58,7 @@ export const updateComment = async (
   data: UpdateCommentPayload,
 ) => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/comment/${commentId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/comment/${encodeURIComponent(commentId)}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -79,7 +80,7 @@ export const updateComment = async (
 
 export const deleteComment = async (apiClient: ApiClient, commentId: string) => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/comment/${commentId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/comment/${encodeURIComponent(commentId)}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",

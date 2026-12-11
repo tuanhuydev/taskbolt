@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useUserStore } from '@/configs/store';
+import { useCurrentUser } from '@/shared/composables/useCurrentUser';
 import type { Sprint } from '@/shared/types/sprint';
 
 const props = defineProps<{
@@ -31,7 +31,7 @@ const props = defineProps<{
   myTaskCount: number;
 }>();
 
-const { user } = useUserStore();
+const { user } = useCurrentUser();
 
 const now = new Date();
 const hours = now.getHours();
@@ -44,7 +44,7 @@ const greeting = computed(() => {
   return 'Good evening';
 });
 
-const userName = computed(() => user?.name ?? 'there');
+const userName = computed(() => user.value?.name ?? 'there');
 
 const daysLeft = computed(() => {
   if (!props.sprint?.endDate) return 0;

@@ -1,4 +1,14 @@
 import { defineConfig } from "@rsbuild/core";
+
+// Dev falls back to a local API; a production deployment must be pointed explicitly.
+// On Cloudflare Pages only the production branch is enforced: preview builds use
+// the preview environment, which has no APP_AUTH_URL, and keep the fallback.
+const isProd = process.env.NODE_ENV === "production";
+const isCloudflare = !!process.env.CF_PAGES;
+const isProductionDeploy = isCloudflare ? process.env.CF_PAGES_BRANCH === "main" : isProd;
+if (isProductionDeploy && !process.env.APP_AUTH_URL) {
+	throw new Error("APP_AUTH_URL must be set for production builds");
+}
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
 

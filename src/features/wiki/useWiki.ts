@@ -1,5 +1,5 @@
 import { computed, inject, provide, ref, watch, type InjectionKey, type Ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
 import {
   createWikiPage,
@@ -15,6 +15,10 @@ export interface WikiContext {
   tree: Ref<WikiTreeNode[]>;
   loading: Ref<boolean>;
   loaded: Ref<boolean>;
+  /** True when the last page-list load failed; cleared by the next success. */
+  error: Ref<boolean>;
+  /** True while a mutation (create/delete/move) is in flight; tree actions disable. */
+  busy: Ref<boolean>;
   reload: () => Promise<void>;
   /** Creates a page (default title) and opens it in the editor. */
   createPage: (parentId: string | null) => Promise<void>;
@@ -38,109 +42,156 @@ export function provideWikiContext(projectId: Ref<string | null>): WikiContext {
   const apiClient = useApiClient();
   const toast = useToast();
   const router = useRouter();
+  const route = useRoute();
   const { t } = useTaskboltTranslation();
 
   const pages = ref<WikiPageSummary[]>([]);
   const loading = ref(false);
   const loaded = ref(false);
+  const error = ref(false);
+  const busy = ref(false);
   const tree = computed(() => buildWikiTree(pages.value));
 
+  // Only the latest reload may write state (older ones were superseded).
+  let reloadSeq = 0;
+
   async function reload() {
+    const token = ++reloadSeq;
     if (!apiClient || !projectId.value) {
       pages.value = [];
       loaded.value = false;
+      error.value = false;
+      loading.value = false;
       return;
     }
     const requested = projectId.value;
     loading.value = true;
     try {
       const list = await getWikiPages(apiClient, requested);
-      if (requested === projectId.value) {
+      if (token === reloadSeq && requested === projectId.value) {
         pages.value = list;
         loaded.value = true;
+        error.value = false;
       }
-    } catch (error) {
-      console.error("Error loading wiki pages:", error);
-      toast.error(t("wiki.loadFailed"));
+    } catch (err) {
+      if (token === reloadSeq) {
+        console.error("Error loading wiki pages:", err);
+        error.value = true;
+        toast.error(t("wiki.loadFailed"));
+      }
     } finally {
-      loading.value = false;
+      if (token === reloadSeq) loading.value = false;
+    }
+  }
+
+  /** Runs one mutation at a time; extra calls while busy are dropped. */
+  async function exclusive(fn: () => Promise<void>) {
+    if (busy.value) return;
+    busy.value = true;
+    try {
+      await fn();
+    } finally {
+      busy.value = false;
     }
   }
 
   async function createPage(parentId: string | null) {
     if (!apiClient || !projectId.value) return;
-    try {
-      const siblings = pages.value.filter((p) => (p.parentId ?? null) === parentId);
-      const order = siblings.reduce((max, p) => Math.max(max, p.order + 1), 0);
-      const page = await createWikiPage(apiClient, {
-        projectId: projectId.value,
-        title: t("wiki.untitled"),
-        parentId,
-        order,
-      });
-      await reload();
-      router.push({
-        name: "wiki-page-edit",
-        params: { projectId: projectId.value ?? undefined, slug: page.slug },
-      });
-    } catch (error) {
-      console.error("Error creating wiki page:", error);
-      toast.error(t("wiki.createFailed"));
+    await exclusive(async () => {
+      try {
+        const siblings = pages.value.filter((p) => (p.parentId ?? null) === parentId);
+        const order = siblings.reduce((max, p) => Math.max(max, p.order + 1), 0);
+        const page = await createWikiPage(apiClient, {
+          projectId: projectId.value as string,
+          title: t("wiki.untitled"),
+          parentId,
+          order,
+        });
+        await reload();
+        router.push({
+          name: "wiki-page-edit",
+          params: { projectId: projectId.value ?? undefined, slug: page.slug },
+        });
+      } catch (err) {
+        console.error("Error creating wiki page:", err);
+        toast.error(t("wiki.createFailed"));
+      }
+    });
+  }
+
+  /** True when `id` is the page open in the router, or one of its ancestors. */
+  function isOpenOrAncestorOfOpen(id: string): boolean {
+    const slug = route.params.slug as string | undefined;
+    if (!slug) return false;
+    const byId = new Map(pages.value.map((p) => [p.id, p]));
+    let cursor = pages.value.find((p) => p.slug === slug);
+    const seen = new Set<string>();
+    while (cursor && !seen.has(cursor.id)) {
+      if (cursor.id === id) return true;
+      seen.add(cursor.id);
+      cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
     }
+    return false;
   }
 
   async function removePage(id: string) {
     if (!apiClient) return;
-    try {
-      await deleteWikiPage(apiClient, id);
-      await reload();
-      const first = flattenWikiTree(tree.value)[0];
-      router.push(
-        first
-          ? { name: "wiki-page", params: { projectId: projectId.value ?? undefined, slug: first.slug } }
-          : { name: "wiki", params: { projectId: projectId.value ?? undefined } },
-      );
-    } catch (error) {
-      console.error("Error deleting wiki page:", error);
-      toast.error(t("wiki.deleteFailed"));
-    }
+    await exclusive(async () => {
+      try {
+        const redirect = isOpenOrAncestorOfOpen(id);
+        await deleteWikiPage(apiClient, id);
+        await reload();
+        if (!redirect) return;
+        const first = flattenWikiTree(tree.value)[0];
+        router.push(
+          first
+            ? { name: "wiki-page", params: { projectId: projectId.value ?? undefined, slug: first.slug } }
+            : { name: "wiki", params: { projectId: projectId.value ?? undefined } },
+        );
+      } catch (err) {
+        console.error("Error deleting wiki page:", err);
+        toast.error(t("wiki.deleteFailed"));
+      }
+    });
   }
 
   async function moveBy(id: string, delta: -1 | 1) {
     if (!apiClient) return;
-    const siblings = findSiblings(tree.value, id);
-    if (!siblings) return;
-    const from = siblings.findIndex((s) => s.id === id);
-    const to = from + delta;
-    if (to < 0 || to >= siblings.length) return;
-    const reordered = [...siblings];
-    [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
-    try {
-      // Normalise sibling orders to their index so ties/gaps can't collide.
-      await Promise.all(
-        reordered
-          .map((node, index) => ({ node, index }))
-          .filter(({ node, index }) => node.order !== index)
-          .map(({ node, index }) =>
-            moveWikiPage(apiClient, node.id, { parentId: node.parentId ?? null, order: index }),
-          ),
-      );
-      await reload();
-    } catch (error) {
-      console.error("Error moving wiki page:", error);
-      toast.error(t("wiki.moveFailed"));
-    }
+    await exclusive(async () => {
+      const siblings = findSiblings(tree.value, id);
+      if (!siblings) return;
+      const from = siblings.findIndex((s) => s.id === id);
+      const to = from + delta;
+      if (to < 0 || to >= siblings.length) return;
+      const reordered = [...siblings];
+      [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
+      try {
+        // Normalise sibling orders to their index so ties/gaps can't collide.
+        // Sequential on purpose: parallel PATCHes can interleave on the server.
+        for (const [index, node] of reordered.entries()) {
+          if (node.order === index) continue;
+          await moveWikiPage(apiClient, node.id, { parentId: node.parentId ?? null, order: index });
+        }
+        await reload();
+      } catch (err) {
+        console.error("Error moving wiki page:", err);
+        toast.error(t("wiki.moveFailed"));
+        await reload();
+      }
+    });
   }
 
   async function moveToTop(id: string) {
     if (!apiClient) return;
-    try {
-      await moveWikiPage(apiClient, id, { parentId: null, order: tree.value.length });
-      await reload();
-    } catch (error) {
-      console.error("Error moving wiki page:", error);
-      toast.error(t("wiki.moveFailed"));
-    }
+    await exclusive(async () => {
+      try {
+        await moveWikiPage(apiClient, id, { parentId: null, order: tree.value.length });
+        await reload();
+      } catch (err) {
+        console.error("Error moving wiki page:", err);
+        toast.error(t("wiki.moveFailed"));
+      }
+    });
   }
 
   function patchPage(page: WikiPageSummary) {
@@ -150,10 +201,11 @@ export function provideWikiContext(projectId: Ref<string | null>): WikiContext {
   watch(projectId, () => {
     pages.value = [];
     loaded.value = false;
+    error.value = false;
     void reload();
   });
 
-  const ctx: WikiContext = { pages, tree, loading, loaded, reload, createPage, removePage, moveBy, moveToTop, patchPage };
+  const ctx: WikiContext = { pages, tree, loading, loaded, error, busy, reload, createPage, removePage, moveBy, moveToTop, patchPage };
   provide(WikiContextKey, ctx);
   return ctx;
 }

@@ -54,9 +54,7 @@ import AppSidebar from "./AppSidebar.vue";
 import AppDock from "./AppDock.vue";
 import AppBarControls from "./AppBarControls.vue";
 import { provideProjectContext } from "@/shared/composables/useProject";
-import { useApiClient } from "@/shared/composables/useShellServices";
-import { APP_AUTH_URL } from "@/shared/lib/constants";
-import { useUserStore } from "@/configs/store";
+import { useLoadCurrentUser } from "@/shared/composables/useCurrentUser";
 
 defineProps<{
   /** Appbar element the shell lends the mounted app. */
@@ -65,8 +63,7 @@ defineProps<{
 
 const route = useRoute();
 const router = useRouter();
-const apiClient = useApiClient();
-const userStore = useUserStore();
+const loadUser = useLoadCurrentUser();
 
 const { selectedProjectId } = provideProjectContext();
 const sidebarCollapsed = ref(false);
@@ -97,26 +94,7 @@ function handleNewTask(): void {
   });
 }
 
-const getUserDetails = async () => {
-  try {
-    if (!apiClient) {
-      console.error("API client is not available");
-      return;
-    }
-    const response = await apiClient.request(`${APP_AUTH_URL}/users/detail`, {
-      method: "GET",
-    });
-    if (!response.ok) {
-      throw new Error(`Failed to fetch user details: ${response.statusText}`);
-    }
-    const data = await response.json();
-    userStore.setUser(data);
-  } catch (error) {
-    console.error("Failed to fetch user details:", error);
-  }
-};
-
 onMounted(() => {
-  getUserDetails();
+  void loadUser();
 });
 </script>

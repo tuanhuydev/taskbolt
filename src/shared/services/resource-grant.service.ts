@@ -1,4 +1,5 @@
 import { APP_AUTH_URL } from "@/shared/lib/constants";
+import { buildQuery } from "@/shared/lib/query";
 import { ApiClient } from "@/shared/types/shell-services";
 import {
   ResourceGrant,
@@ -10,7 +11,7 @@ export const getResourceGrants = async (
   apiClient: ApiClient,
   filter: Record<string, unknown> = {},
 ) => {
-  const queryParams = new URLSearchParams(filter as Record<string, string>).toString();
+  const queryParams = buildQuery(filter);
   try {
     const response = await apiClient.request(
       `${APP_AUTH_URL}/resource-grants${queryParams ? `?${queryParams}` : ""}`,
@@ -65,7 +66,7 @@ export const updateResourceGrant = async (
   data: UpdateResourceGrantPayload,
 ) => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/resource-grants/${grantId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/resource-grants/${encodeURIComponent(grantId)}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -87,7 +88,7 @@ export const updateResourceGrant = async (
 
 export const deleteResourceGrant = async (apiClient: ApiClient, grantId: string) => {
   try {
-    const response = await apiClient.request(`${APP_AUTH_URL}/resource-grants/${grantId}`, {
+    const response = await apiClient.request(`${APP_AUTH_URL}/resource-grants/${encodeURIComponent(grantId)}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
