@@ -11,9 +11,14 @@
             {{ t("wiki.updatedAt") }} {{ formattedUpdatedAt }}
           </p>
         </div>
-        <Button v-if="page.contentFormat === 'md'" variant="outline" size="sm" @click="goEdit">
-          <Pencil />{{ t("wiki.edit") }}
-        </Button>
+        <div class="flex shrink-0 gap-2">
+          <Button variant="outline" size="sm" @click="exportOdx">
+            <Download />{{ t("wiki.exportOdx") }}
+          </Button>
+          <Button v-if="page.contentFormat === 'md'" variant="outline" size="sm" @click="goEdit">
+            <Pencil />{{ t("wiki.edit") }}
+          </Button>
+        </div>
       </header>
 
       <div ref="contentRoot">
@@ -41,13 +46,14 @@
 <script setup lang="ts">
 import { computed, ref, watch, useTemplateRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Pencil } from "lucide-vue-next";
+import { Download, Pencil } from "lucide-vue-next";
 import { Button } from "@/shared/components/ui/button";
 import { useProjectContext } from "@/shared/composables/useProject";
 import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
 import { getWikiPageBySlug } from "@/shared/services/wiki.service";
 import type { WikiPage } from "@/shared/types/wiki";
 import WikiContent from "./WikiContent.vue";
+import { downloadWikiPage } from "./exportOdx";
 
 const { t } = useTaskboltTranslation();
 const route = useRoute();
@@ -103,6 +109,16 @@ async function load() {
 }
 
 watch(() => [route.params.slug, selectedProjectId.value], load, { immediate: true });
+
+function exportOdx() {
+  if (!page.value) return;
+  try {
+    downloadWikiPage(page.value);
+  } catch (error) {
+    console.error("Error exporting wiki page:", error);
+    toast.error(t("wiki.exportFailed"));
+  }
+}
 
 function goEdit() {
   router.push({
