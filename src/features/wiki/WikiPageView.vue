@@ -115,6 +115,11 @@ function scrollTo(id: string) {
   const target = Array.from(contentRoot.value?.querySelectorAll<HTMLElement>("[id]") ?? []).find(
     (node) => node.id === id,
   );
-  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!target) return;
+  // A heading inside a collapsed section has no box to scroll to: open its sections first.
+  for (let el = target.parentElement; el && el !== contentRoot.value; el = el.parentElement) {
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  }
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 </script>
