@@ -58,4 +58,8 @@ describe("renderMarkdown", () => {
   it("returns nothing for empty input", () => {
     expect(renderMarkdown("")).toBe("");
   });
+
+  it("keeps headings and nested lists flat (no collapsible sections)", () => {
+    expect(renderMarkdown("## A\n\n- x\n  - y")).not.toContain("<details");
+  });
 });

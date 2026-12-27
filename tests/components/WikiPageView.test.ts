@@ -86,6 +86,35 @@ describe("WikiPageView", () => {
     expect(wrapper.text()).not.toContain("wiki.edit");
   });
 
+  it("shows mind maps, saved folds and saved sizes from odx pages", async () => {
+    const text = (value: string) => ({ type: "text", version: 1, text: value, format: 0 });
+    const doc = {
+      root: {
+        type: "root",
+        children: [
+          { type: "heading", tag: "h2", $: { collapsed: true }, children: [text("Shut")] },
+          { type: "heading", tag: "h3", children: [text("Inner")] },
+          { type: "mindmap", version: 1, data: { version: 1, root: { id: "r", text: "Root idea", children: [] } } },
+          { type: "paragraph", children: [{ type: "image", src: "data:image/png;base64,AAAA", altText: "a", width: 120 }] },
+          { type: "table", colWidths: [300], children: [{ type: "tablerow", children: [{ type: "tablecell", backgroundColor: "#ff0", children: [] }] }] },
+        ],
+      },
+    };
+    const wrapper = await mountView(page(JSON.stringify(doc), "odx"));
+    expect(wrapper.find("figure.odx-mindmap svg").exists()).toBe(true);
+    expect(wrapper.find("img").attributes("width")).toBe("120");
+    expect(wrapper.find("col").attributes("style")).toContain("300px");
+    expect(wrapper.find("td").attributes("style")).toContain("background-color");
+
+    const section = wrapper.find("details").element as HTMLDetailsElement;
+    expect(section.open).toBe(false);
+    const target = wrapper.find("#inner").element;
+    target.scrollIntoView = vi.fn();
+    await wrapper.find("nav a[href='#inner']").trigger("click");
+    expect(section.open).toBe(true);
+    expect(target.scrollIntoView).toHaveBeenCalled();
+  });
+
   it("replaces the route with the canonical slug when loaded via an old slug", async () => {
     const renamed = { ...page("body"), slug: "renamed", title: "Renamed" };
     vi.mocked(mockApiClient.request).mockResolvedValueOnce({ ok: true, json: async () => renamed } as Response);

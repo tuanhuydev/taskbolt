@@ -12,5 +12,7 @@ export function renderMarkdown(markdown: string): string {
     allowRelativeLinks: false,
     allowRemoteImages: false,
     linkTarget: "_blank",
+    // Short task text stays flat; collapsible sections are for wiki pages.
+    folds: false,
   });
 }
