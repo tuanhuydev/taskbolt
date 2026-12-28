@@ -517,6 +517,7 @@ describe("timesheet translations", () => {
   it("has the same keys and values to fill in both languages", () => {
     const { en, vi: vietnamese } = taskboltTranslations;
     expect(keys(vietnamese.timesheet)).toEqual(keys(en.timesheet));
+    expect(keys(vietnamese.taskTime)).toEqual(keys(en.taskTime));
     for (const key of keys(en.timesheet)) {
       const read = (root: object) => key.split(".").reduce<any>((node, part) => node[part], root);
       expect(slots(read(vietnamese.timesheet)), key).toEqual(slots(read(en.timesheet)));

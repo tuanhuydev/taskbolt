@@ -28,6 +28,10 @@ import type { LoggedTask, TimeEntry } from "@/shared/types/time-entry";
 
 /** Weeks before the current one that can still be changed; the API enforces it. */
 const EDITABLE_PAST_WEEKS = 4;
+/** The first day that can still be changed. */
+export const earliestEditableDay = (today: string) =>
+  addDays(mondayOf(today), -7 * EDITABLE_PAST_WEEKS);
+
 /** A day longer than this is saved, with a "check it's right". */
 export const LONG_DAY_MINUTES = 12 * 60;
 const SAVED_TICK_MS = 2000;
@@ -68,15 +72,20 @@ const MyWeekKey: InjectionKey<MyWeekContext> = Symbol("MyWeek");
 
 export function useMyWeek(): MyWeekContext {
   const context = inject(MyWeekKey);
-  if (!context) throw new Error("useMyWeek must be used within TimesheetPage");
+  if (!context) throw new Error("useMyWeek must be used under provideMyWeek");
   return context;
 }
 
 /**
  * The signed-in person's time, for the week shown and any other week the Log
- * time form asks about. `monday` and `today` are calendar days.
+ * time form asks about. `monday` and `today` are calendar days. Without
+ * `autoLoad` nothing is fetched until the form asks for a day.
  */
-export function provideMyWeek(monday: Ref<string>, today: Ref<string>) {
+export function provideMyWeek(
+  monday: Ref<string>,
+  today: Ref<string>,
+  { autoLoad = true }: { autoLoad?: boolean } = {},
+) {
   const apiClient = useApiClient();
   const toast = useToast();
   const { user } = useCurrentUser();
@@ -97,7 +106,7 @@ export function provideMyWeek(monday: Ref<string>, today: Ref<string>) {
 
   const days = computed(() => weekDays(monday.value));
   const currentMonday = computed(() => mondayOf(today.value));
-  const earliestDay = computed(() => addDays(currentMonday.value, -7 * EDITABLE_PAST_WEEKS));
+  const earliestDay = computed(() => earliestEditableDay(today.value));
   const isCurrentWeek = computed(() => monday.value === currentMonday.value);
   const isLocked = computed(() => monday.value < earliestDay.value);
 
@@ -291,24 +300,26 @@ export function provideMyWeek(monday: Ref<string>, today: Ref<string>) {
     }
   }
 
-  watch(
-    monday,
-    (week) => {
-      addedIds.value = [];
-      rowIds.value = [];
-      // Fetched again on every visit, so another device's changes show up.
-      loadedWeeks.delete(week);
-      void load();
-    },
-    { immediate: true },
-  );
-  // The signed-in person can arrive after the page.
-  watch(
-    () => user.value?.id,
-    (id, before) => {
-      if (id && id !== before) void loadInProgress();
-    },
-  );
+  if (autoLoad) {
+    watch(
+      monday,
+      (week) => {
+        addedIds.value = [];
+        rowIds.value = [];
+        // Fetched again on every visit, so another device's changes show up.
+        loadedWeeks.delete(week);
+        void load();
+      },
+      { immediate: true },
+    );
+    // The signed-in person can arrive after the page.
+    watch(
+      () => user.value?.id,
+      (id, before) => {
+        if (id && id !== before) void loadInProgress();
+      },
+    );
+  }
 
   const wantedIds = computed(() => {
     const [first, last] = [days.value[0], days.value[6]];
@@ -334,6 +345,15 @@ export function provideMyWeek(monday: Ref<string>, today: Ref<string>) {
   /** So a picked task has a name before it has any time. */
   function rememberTask(task: LoggedTask) {
     if (!tasks.has(task.id)) tasks.set(task.id, task);
+  }
+
+  /** Remembers a task at once, and its project's name when that arrives. */
+  async function nameTask(task: Task) {
+    const { id, title, projectId } = task;
+    rememberTask({ id, title, projectId, projectName: null, state: "active" });
+    const [named] = await describe([task]);
+    const known = tasks.get(id);
+    if (known) known.projectName ??= named.projectName;
   }
 
   function addTask(task: LoggedTask) {
@@ -499,6 +519,7 @@ export function provideMyWeek(monday: Ref<string>, today: Ref<string>) {
     checkAccess,
     loadPickerTasks,
     rememberTask,
+    nameTask,
     addTask,
     save,
     commitCell,

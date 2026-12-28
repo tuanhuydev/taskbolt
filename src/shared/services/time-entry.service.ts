@@ -4,6 +4,7 @@ import type { ApiClient } from "@/shared/types/shell-services";
 import type {
   LoggedTask,
   SaveTimeEntryPayload,
+  TaskTime,
   TimeEntry,
   TimeEntryAccess,
 } from "@/shared/types/time-entry";
@@ -50,6 +51,10 @@ export const getMyTimeEntries = (apiClient: ApiClient, from: string, to: string)
 
 export const getTimeEntryAccess = (apiClient: ApiClient, projectId: string) =>
   send<TimeEntryAccess>(apiClient, `/access?${buildQuery({ projectId })}`, { method: "GET" });
+
+/** Everyone's time on one task, and the signed-in person's own entries. */
+export const getTaskTime = (apiClient: ApiClient, taskId: string) =>
+  send<TaskTime>(apiClient, `/task/${encodeURIComponent(taskId)}`, { method: "GET" });
 
 /** Creates or replaces the entry for that task and day. */
 export const saveTimeEntry = (apiClient: ApiClient, payload: SaveTimeEntryPayload) =>

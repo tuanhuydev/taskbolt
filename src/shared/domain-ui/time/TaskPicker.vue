@@ -3,6 +3,7 @@
     <Input
       id="task-search"
       v-model="query"
+      data-autofocus
       type="search"
       class="h-10 shrink-0"
       :placeholder="t('timesheet.searchTask')"
@@ -74,6 +75,7 @@ async function load() {
   }
 }
 onMounted(() => {
+  // For when it replaces the form in a dialog that is already open.
   document.getElementById("task-search")?.focus();
   void load();
 });

@@ -28,6 +28,22 @@ export interface SaveTimeEntryPayload {
   note?: string | null;
 }
 
+/** `name` is null for someone who has since been removed. */
+export interface PersonTime {
+  userId: string;
+  name: string | null;
+  minutes: number;
+}
+
+export interface TaskTime {
+  totalMinutes: number;
+  /** The signed-in person's own entries, latest day first. */
+  mine: TimeEntry[];
+  canLog: boolean;
+  /** Only sent to people who manage the project. */
+  people?: PersonTime[];
+}
+
 export interface TimeEntryAccess {
   canLog: boolean;
   canViewTeam: boolean;

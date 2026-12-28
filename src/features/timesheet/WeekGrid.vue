@@ -85,11 +85,10 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
+import { TaskLabel, useMyWeek, type WeekRow } from "@/shared/domain-ui/time";
 import { formatDay } from "@/shared/lib/calendar-day";
 import { formatMinutes, MINUTES_PER_DAY } from "@/shared/lib/duration";
-import TaskLabel from "./TaskLabel.vue";
 import TimeCell from "./TimeCell.vue";
-import { useMyWeek, type WeekRow } from "./useMyWeek";
 
 const emit = defineEmits<{
   log: [taskId: string];

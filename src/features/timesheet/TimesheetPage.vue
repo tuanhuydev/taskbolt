@@ -119,58 +119,43 @@
       </template>
     </template>
 
-    <!-- A bottom sheet on phones, a centred dialog above that. -->
-    <Dialog :open="dialog !== null" @update:open="(open: boolean) => !open && closeDialog()">
-      <DialogContent
-        class="max-h-[90dvh] max-w-md max-sm:bottom-0 max-sm:top-auto max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
-      >
-        <DialogHeader class="mb-4 flex-row items-center justify-between space-y-0">
-          <DialogTitle class="text-[22px] font-semibold">
-            {{ t(dialog === "pick" ? "timesheet.addTask" : "timesheet.logTime") }}
-          </DialogTitle>
-          <DialogClose as-child>
-            <Button type="button" variant="ghost" class="size-9 p-0" :aria-label="t('timesheet.close')">
-              <X aria-hidden="true" />
-            </Button>
-          </DialogClose>
-        </DialogHeader>
-        <TaskPicker v-if="dialog === 'pick'" @pick="addTask" />
-        <LogTimeForm
-          v-else-if="dialog"
-          :task-id="dialog.taskId"
-          :date="dialog.date"
-          @close="closeDialog"
-        />
-      </DialogContent>
-    </Dialog>
+    <TimeDialog
+      :open="dialog !== null"
+      :title="t(dialog === 'pick' ? 'timesheet.addTask' : 'timesheet.logTime')"
+      @close="closeDialog"
+    >
+      <TaskPicker v-if="dialog === 'pick'" @pick="addTask" />
+      <LogTimeForm
+        v-else-if="dialog"
+        :task-id="dialog.taskId"
+        :date="dialog.date"
+        @close="closeDialog"
+      />
+    </TimeDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useNow } from "@vueuse/core";
-import { ChevronLeft, ChevronRight, Clock, Lock, TriangleAlert, X } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, Clock, Lock, TriangleAlert } from "lucide-vue-next";
 import { Button } from "@/shared/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
 import { useElementSize } from "@/shared/composables/useElementSize";
 import { useProjectRouteSync } from "@/shared/composables/useProjectRouteSync";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
-import { addDays, formatDayRange, isCalendarDay, localDay, mondayOf } from "@/shared/lib/calendar-day";
+import {
+  LogTimeForm,
+  NoticeBar,
+  provideMyWeek,
+  TaskPicker,
+  TimeDialog,
+  useToday,
+} from "@/shared/domain-ui/time";
+import { addDays, formatDayRange, isCalendarDay, mondayOf } from "@/shared/lib/calendar-day";
 import { formatMinutes } from "@/shared/lib/duration";
 import type { LoggedTask } from "@/shared/types/time-entry";
 import DayList from "./DayList.vue";
-import LogTimeForm from "./LogTimeForm.vue";
-import NoticeBar from "./NoticeBar.vue";
-import TaskPicker from "./TaskPicker.vue";
 import WeekGrid from "./WeekGrid.vue";
-import { provideMyWeek } from "./useMyWeek";
 
 /** Seven day columns, a total and a readable task column. */
 const GRID_MIN_WIDTH = 880;
@@ -185,9 +170,7 @@ const { t } = useTaskboltTranslation();
 const route = useRoute();
 const router = useRouter();
 
-// Follows midnight, so a page left open doesn't keep yesterday as today.
-const now = useNow({ interval: 30_000 });
-const today = computed(() => localDay(now.value));
+const today = useToday();
 
 /** Any day in ?week= opens its week; nonsense and the future open this one. */
 const monday = computed(() => {

@@ -10,16 +10,17 @@
       <span id="log-task" class="mb-1.5 block text-[13px] font-semibold">{{ t("timesheet.task") }}</span>
       <button
         type="button"
-        class="flex min-h-12 w-full items-center justify-between gap-2 rounded-md border border-input px-3 py-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-70"
+        class="flex min-h-12 w-full items-center justify-between gap-2 rounded-md border border-input px-3 py-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        :class="{ 'opacity-70': clearOnly }"
         aria-labelledby="log-task log-task-value"
-        :disabled="clearOnly && !!props.taskId"
+        :disabled="lockTask || (clearOnly && !!props.taskId)"
         @click="picking = true"
       >
         <span id="log-task-value" class="min-w-0 flex-1">
           <TaskLabel v-if="task" :task="task" />
           <span v-else class="text-sm text-muted-foreground">{{ t("timesheet.chooseTask") }}</span>
         </span>
-        <ChevronDown class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <ChevronDown v-if="!lockTask" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </button>
       <p v-if="showErrors && !task" class="mt-1 text-xs text-destructive">
         {{ t("timesheet.taskRequired") }}
@@ -44,6 +45,7 @@
         <Input
           id="log-time"
           v-model="time"
+          :data-autofocus="task ? '' : undefined"
           type="text"
           autocomplete="off"
           class="h-10"
@@ -107,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { ChevronDown } from "lucide-vue-next";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -123,8 +125,10 @@ import { useMyWeek, type Problem } from "./useMyWeek";
 const props = defineProps<{
   taskId: string | null;
   date: string;
+  /** Opened from a task, so there is nothing to choose. */
+  lockTask?: boolean;
 }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ saved: []; close: [] }>();
 
 const { t } = useTaskboltTranslation();
 const toast = useToast();
@@ -183,11 +187,7 @@ const timeError = computed(() => {
   return minutes.value ? "" : t("timesheet.timeRequired");
 });
 
-// The dialog would focus its close button otherwise.
 const focusTime = () => document.getElementById("log-time")?.focus();
-onMounted(() => {
-  if (task.value) focusTime();
-});
 
 function onTyped() {
   timeTyped.value = true;
@@ -229,6 +229,7 @@ async function store(value: number, text?: string | null): Promise<boolean> {
   busy.value = false;
   if (problem.value) return false;
   week.resetCell(task.value.id, day.value);
+  emit("saved");
   return true;
 }
 </script>

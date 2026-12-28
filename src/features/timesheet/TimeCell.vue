@@ -47,8 +47,7 @@
 import { computed, ref, watch } from "vue";
 import { Check, TriangleAlert } from "lucide-vue-next";
 import { formatMinutes } from "@/shared/lib/duration";
-import NoteDot from "./NoteDot.vue";
-import { useMyWeek, type WeekRow } from "./useMyWeek";
+import { NoteDot, useMyWeek, type WeekRow } from "@/shared/domain-ui/time";
 
 const props = defineProps<{
   row: WeekRow;

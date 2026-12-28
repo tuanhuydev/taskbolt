@@ -84,11 +84,9 @@ import { computed } from "vue";
 import { Clock } from "lucide-vue-next";
 import { Button } from "@/shared/components/ui/button";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
+import { NoteDot, TaskLabel, useMyWeek, type WeekRow } from "@/shared/domain-ui/time";
 import { formatDay } from "@/shared/lib/calendar-day";
 import { formatMinutes } from "@/shared/lib/duration";
-import NoteDot from "./NoteDot.vue";
-import TaskLabel from "./TaskLabel.vue";
-import { useMyWeek, type WeekRow } from "./useMyWeek";
 
 /** The week on narrow screens: pick a day, then a task. */
 const props = defineProps<{ selected: string }>();

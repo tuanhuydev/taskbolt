@@ -64,7 +64,7 @@ features/
 ├── home/              # Home / dashboard
 ├── active-sprint/     # Active sprint view
 ├── backlogs/          # Task CRUD (most complex feature)
-├── timesheet/         # My week: log time per task and day
+├── timesheet/         # My week (its form and data live in shared/domain-ui/time)
 ├── reports/           # Reporting views
 ├── configure/         # Config — nested routes for projects
 └── projects/          # Project detail (child of configure)
