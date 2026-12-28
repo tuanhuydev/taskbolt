@@ -1,4 +1,7 @@
 allowBuilds:
+  # Our own renderer and editor, from its private repo (see CLAUDE.md). Its prepare
+  # script builds dist/. Change the commit here and in package.json together.
+  '@tuanhuydev/odx-render@git+https://github.com/tuanhuydev/odx-render.git#6b190d8ff20e5ea72183d29ffe3c81808abc4e42': true
   '@parcel/watcher': true
   core-js: true
   vue-demi: true

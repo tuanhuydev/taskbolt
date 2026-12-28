@@ -21,6 +21,17 @@ Run a single test file:
 pnpm vitest run tests/services/project.service.test.ts
 ```
 
+## Private dependency
+
+`@tuanhuydev/odx-render` (renderer and wiki editor) is installed from its **private** GitHub repo, pinned to a commit. This repo is public, so never commit a copy or a build of it here.
+
+- **Locally:** your GitHub login needs read access to `tuanhuydev/odx-render`.
+- **Cloudflare Pages:** set these three variables, encrypted, for Production and Preview. The token is a fine-grained one with read-only Contents access to that repo alone.
+  - `GIT_CONFIG_COUNT` = `1`
+  - `GIT_CONFIG_KEY_0` = `url.https://x-access-token:<TOKEN>@github.com/tuanhuydev/odx-render.insteadOf`
+  - `GIT_CONFIG_VALUE_0` = `https://github.com/tuanhuydev/odx-render`
+- **To upgrade:** change the commit in `package.json` and `pnpm-workspace.yaml`, then run `pnpm install`.
+
 ## Architecture
 
 This is a **Vue 3 micro-frontend remote** served via Module Federation v2 (Rsbuild/Rspack), consumed by a React shell application.
