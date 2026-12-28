@@ -1,5 +1,7 @@
 <template>
-  <div id="taskbolt" ref="rootEl" class="relative h-full w-full overflow-hidden">
+  <!-- data-mfex-app: the app's CSS only applies inside it (postcss-app-scope.js). Whatever is
+       rendered elsewhere, such as a popup in <body>, needs the attribute too. -->
+  <div id="taskbolt" ref="rootEl" data-mfex-app="taskbolt" class="relative h-full w-full overflow-hidden">
     <TooltipProvider>
       <AppLayout :app-bar-slot="appBarSlot" />
     </TooltipProvider>

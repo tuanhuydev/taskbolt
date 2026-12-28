@@ -65,6 +65,10 @@ onMounted(() => {
       privateBlocks: "preserve",
       className: "wiki-block-editor",
     });
+    // The editor's menus live in <body>, outside the element our CSS is limited to.
+    for (const menus of document.querySelectorAll<HTMLElement>("body > .wiki-block-editor")) {
+      menus.dataset.mfexApp = "taskbolt";
+    }
   } catch (error) {
     emit("error", error);
   }

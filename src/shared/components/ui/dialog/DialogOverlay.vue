@@ -14,6 +14,7 @@ const delegatedProps = reactiveOmit(props, "class");
 
 <template>
   <DialogOverlay
+    data-mfex-app="taskbolt"
     data-slot="dialog-overlay"
     v-bind="delegatedProps"
     :class="
