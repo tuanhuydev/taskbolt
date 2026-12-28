@@ -96,7 +96,7 @@ features/
 | `active-sprint` | `/:projectId?/active-sprint` | |
 | `backlogs` | `/:projectId?/backlogs` | `?task=<id>` pre-selects a task |
 | `task-link` | `/tasks/:taskId` | Resolves a bare task id, redirects into `backlogs` |
-| `timesheet` | `/:projectId?/timesheet` | `?week=<YYYY-MM-DD>` opens that day's week, `?tab=team` the project's team |
+| `timesheet` | `/:projectId?/timesheet` | `?week=<YYYY-MM-DD>` opens that day's week, `?tab=team` the project's team. Per project: the personal workspace has none |
 | `reports` | `/:projectId?/reports` | |
 | `configure-home` | `/configure/:projectId?` | Parent layout; own `:projectId` semantics, not part of the shared prefix below |
 | `project-list` | `/configure/projects` | |

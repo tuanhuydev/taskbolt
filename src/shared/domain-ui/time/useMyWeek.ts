@@ -80,12 +80,13 @@ export function useMyWeek(): MyWeekContext {
 /**
  * The signed-in person's time, for the week shown and any other week the Log
  * time form asks about. `monday` and `today` are calendar days. Without
- * `autoLoad` nothing is fetched until the form asks for a day.
+ * `autoLoad` nothing is fetched until the form asks for a day. With `projectId`
+ * the rows, totals and picker are that project's alone.
  */
 export function provideMyWeek(
   monday: Ref<string>,
   today: Ref<string>,
-  { autoLoad = true }: { autoLoad?: boolean } = {},
+  { autoLoad = true, projectId }: { autoLoad?: boolean; projectId?: Ref<string | null> } = {},
 ) {
   const apiClient = useApiClient();
   const toast = useToast();
@@ -116,17 +117,30 @@ export function provideMyWeek(
   const cellOf = (taskId: string, date: string) => cells.get(cellKey(taskId, date)) ?? null;
   const minutesOf = (taskId: string, date: string) => entryOf(taskId, date)?.minutes ?? 0;
 
-  const dayTotals = computed(() => {
+  /** An unavailable task's project isn't known, so its time stays reachable. */
+  const inScope = (task: LoggedTask) =>
+    !projectId || task.state === "unavailable" || task.projectId === projectId.value;
+
+  const sumByDay = (list: TimeEntry[]) => {
     const totals = new Map<string, number>();
-    for (const { date, minutes } of entries.values()) {
-      totals.set(date, (totals.get(date) ?? 0) + minutes);
-    }
+    for (const { date, minutes } of list) totals.set(date, (totals.get(date) ?? 0) + minutes);
     return totals;
-  });
+  };
+  // A day has 24 hours across all projects; what is shown is this one's share.
+  const allDayTotals = computed(() => sumByDay([...entries.values()]));
+  const dayTotalAllProjects = (date: string) => allDayTotals.value.get(date) ?? 0;
+  const dayTotals = computed(() =>
+    sumByDay(
+      [...entries.values()].filter(({ taskId }) => {
+        const task = tasks.get(taskId);
+        return !!task && inScope(task);
+      }),
+    ),
+  );
   const dayTotal = (date: string) => dayTotals.value.get(date) ?? 0;
   const weekTotal = computed(() => days.value.reduce((sum, day) => sum + dayTotal(day), 0));
   const longDays = computed(() =>
-    isLocked.value ? [] : days.value.filter((day) => dayTotal(day) > LONG_DAY_MINUTES),
+    isLocked.value ? [] : days.value.filter((day) => dayTotalAllProjects(day) > LONG_DAY_MINUTES),
   );
 
   const modeOf = (task: LoggedTask): RowMode =>
@@ -137,7 +151,7 @@ export function provideMyWeek(
   const rows = computed<WeekRow[]>(() =>
     rowIds.value.flatMap((id) => {
       const task = tasks.get(id);
-      return task
+      return task && inScope(task)
         ? [{ ...task, mode: modeOf(task), inProgress: inProgressIds.value.includes(id) }]
         : [];
     }),
@@ -238,10 +252,13 @@ export function provideMyWeek(
     }));
   }
 
-  /** Every task the person can open, for the picker. */
+  /** The tasks offered in the picker. */
   async function loadPickerTasks(): Promise<LoggedTask[]> {
     if (!apiClient) throw new Error("API client unavailable");
-    const list = await getTasks(apiClient);
+    const project = projectId?.value;
+    const list = (await getTasks(apiClient, project ? { projectId: project } : {})).filter(
+      (task) => !project || task.projectId === project,
+    );
     return describe([...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
   }
 
@@ -361,7 +378,7 @@ export function provideMyWeek(
     if (task && modeOf(task) === "clear") return { kind: "clearOnly" };
 
     const current = minutesOf(taskId, date);
-    const others = dayTotal(date) - current;
+    const others = dayTotalAllProjects(date) - current;
     // A day that went over from two devices can still be brought down.
     if (others + minutes > MINUTES_PER_DAY && (minutes > current || minutes > MINUTES_PER_DAY)) {
       return overDay(others, minutes);

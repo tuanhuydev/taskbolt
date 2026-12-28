@@ -1,6 +1,11 @@
 <template>
   <div ref="root" class="flex flex-col gap-4">
-    <TeamWeek v-if="teamProject" v-bind="view" :project-id="teamProject" @week="goTo" @tab="openTab" />
+    <BlankPanel
+      v-if="!projectId"
+      :title="t('timesheet.noProject')"
+      :hint="t('timesheet.noProjectHint')"
+    />
+    <TeamWeek v-else-if="teamProject" v-bind="view" :project-id="teamProject" @week="goTo" @tab="openTab" />
     <MyWeek v-else v-bind="view" @week="goTo" @tab="openTab" />
   </div>
 </template>
@@ -9,11 +14,13 @@
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter, type LocationQueryRaw } from "vue-router";
 import { useElementSize } from "@/shared/composables/useElementSize";
+import { useProjectContext } from "@/shared/composables/useProject";
 import { useProjectRouteSync } from "@/shared/composables/useProjectRouteSync";
-import { useApiClient } from "@/shared/composables/useShellServices";
+import { useApiClient, useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import { useToday } from "@/shared/domain-ui/time";
 import { isCalendarDay, mondayOf } from "@/shared/lib/calendar-day";
 import { getTimeEntryAccess } from "@/shared/services/time-entry.service";
+import BlankPanel from "./BlankPanel.vue";
 import MyWeek from "./MyWeek.vue";
 import TeamWeek from "./TeamWeek.vue";
 import type { TimesheetTab, WeekViewProps } from "./weekView";
@@ -21,9 +28,7 @@ import type { TimesheetTab, WeekViewProps } from "./weekView";
 /** Seven day columns, a total and a readable first column. */
 const GRID_MIN_WIDTH = 880;
 
-// My week shows every project, because a day has 24 hours across all of
-// them; there the selected project only decides which tasks are offered
-// first. The Team tab is about the selected project.
+// A timesheet belongs to a project: the personal workspace has none.
 useProjectRouteSync();
 
 const apiClient = useApiClient();
@@ -40,7 +45,12 @@ const monday = computed(() => {
   return week > current ? current : week;
 });
 
-const projectId = computed(() => (route.params.projectId as string | undefined) || null);
+const { t } = useTaskboltTranslation();
+const { selectedProjectId } = useProjectContext();
+// The URL gains the selected project just after mount; don't flash "none".
+const projectId = computed(
+  () => (route.params.projectId as string | undefined) || selectedProjectId.value,
+);
 
 /** Null while unknown. The API decides; the project role here can't tell. */
 const canViewTeam = ref<boolean | null>(null);
