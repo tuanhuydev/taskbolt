@@ -198,8 +198,8 @@ importers:
         specifier: ^0.17.1
         version: 0.17.1
       '@tuanhuydev/odx-render':
-        specifier: github:tuanhuydev/odx-render#6b190d8ff20e5ea72183d29ffe3c81808abc4e42
-        version: git+https://github.com/tuanhuydev/odx-render.git#6b190d8ff20e5ea72183d29ffe3c81808abc4e42(@types/react@19.3.4)(mermaid@12.4.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(yjs@13.6.33)
+        specifier: github:tuanhuydev/odx-render#fce2c73b1f56bc214cd450fe6e4fc76eb24a9fed
+        version: git+https://github.com/tuanhuydev/odx-render.git#fce2c73b1f56bc214cd450fe6e4fc76eb24a9fed(@types/react@19.3.4)(mermaid@12.4.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(yjs@13.6.33)
       '@vueuse/core':
         specifier: ^14.2.1
         version: 14.2.1(vue@3.5.47(typescript@5.4.5))
@@ -1133,8 +1133,8 @@ packages:
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
-  '@tuanhuydev/odx-render@git+https://github.com/tuanhuydev/odx-render.git#6b190d8ff20e5ea72183d29ffe3c81808abc4e42':
-    resolution: {commit: 6b190d8ff20e5ea72183d29ffe3c81808abc4e42, repo: https://github.com/tuanhuydev/odx-render.git, type: git}
+  '@tuanhuydev/odx-render@git+https://github.com/tuanhuydev/odx-render.git#fce2c73b1f56bc214cd450fe6e4fc76eb24a9fed':
+    resolution: {commit: fce2c73b1f56bc214cd450fe6e4fc76eb24a9fed, repo: https://github.com/tuanhuydev/odx-render.git, type: git}
     version: 0.3.0
     engines: {node: '>=18'}
     peerDependencies:
@@ -4167,7 +4167,7 @@ snapshots:
       '@tanstack/virtual-core': 3.13.23
       vue: 3.5.47(typescript@5.4.5)
 
-  '@tuanhuydev/odx-render@git+https://github.com/tuanhuydev/odx-render.git#6b190d8ff20e5ea72183d29ffe3c81808abc4e42(@types/react@19.3.4)(mermaid@12.4.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(yjs@13.6.33)':
+  '@tuanhuydev/odx-render@git+https://github.com/tuanhuydev/odx-render.git#fce2c73b1f56bc214cd450fe6e4fc76eb24a9fed(@types/react@19.3.4)(mermaid@12.4.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(yjs@13.6.33)':
     dependencies:
       '@lexical/code': 0.38.2
       '@lexical/link': 0.38.2
