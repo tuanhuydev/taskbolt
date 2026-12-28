@@ -44,6 +44,14 @@ export interface TaskTime {
   people?: PersonTime[];
 }
 
+export interface SprintTime {
+  totalMinutes: number;
+  /** Only the tasks that have time, closed ones included. */
+  tasks: { taskId: string; minutes: number }[];
+  /** Only sent to people who manage the project. */
+  people?: PersonTime[];
+}
+
 /** `name` and `email` are null for someone who has since been removed. */
 export interface TeamMember {
   userId: string;

@@ -4,6 +4,7 @@ import type { ApiClient } from "@/shared/types/shell-services";
 import type {
   LoggedTask,
   SaveTimeEntryPayload,
+  SprintTime,
   TaskTime,
   TeamTime,
   TimeEntry,
@@ -60,6 +61,10 @@ export const getTaskTime = (apiClient: ApiClient, taskId: string) =>
 /** Everyone's time on a project, for the people who manage it. */
 export const getTeamTime = (apiClient: ApiClient, projectId: string, from: string, to: string) =>
   send<TeamTime>(apiClient, `/team?${buildQuery({ projectId, from, to })}`, { method: "GET" });
+
+/** Everyone's time on the tasks now in a sprint. */
+export const getSprintTime = (apiClient: ApiClient, projectId: string, sprintId: string) =>
+  send<SprintTime>(apiClient, `/summary?${buildQuery({ projectId, sprintId })}`, { method: "GET" });
 
 /** Creates or replaces the entry for that task and day. */
 export const saveTimeEntry = (apiClient: ApiClient, payload: SaveTimeEntryPayload) =>

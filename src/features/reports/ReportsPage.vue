@@ -32,7 +32,7 @@
     </p>
 
     <template v-else>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <div
           v-for="card in kpiCards"
           :key="card.label"
@@ -54,6 +54,13 @@
           </div>
           <p v-else class="text-xs text-muted-foreground mt-2.5">{{ card.sub }}</p>
         </div>
+        <ReportTimeCard
+          class="col-span-2 lg:col-span-1"
+          :time="time"
+          :failed="timeFailed"
+          :closed-minutes="closedMinutes"
+          @retry="loadTime"
+        />
       </div>
 
       <div class="grid grid-cols-1 gap-3 lg:grid-cols-[1.5fr_1fr]">
@@ -66,7 +73,13 @@
         <ReportTaskBreakdown :counts="statusCounts" />
       </div>
 
-      <ReportTaskList :tasks="taskListRows" />
+      <div
+        class="grid grid-cols-1 items-start gap-3"
+        :class="{ 'lg:grid-cols-[minmax(0,1fr)_18rem]': time?.people }"
+      >
+        <ReportTaskList :tasks="taskListRows" />
+        <ReportTimeByPerson v-if="time?.people" :people="time.people" />
+      </div>
     </template>
   </div>
 </template>
@@ -91,6 +104,9 @@ import {
 import ReportBurndownChart from "./ReportBurndownChart.vue";
 import ReportTaskBreakdown from "./ReportTaskBreakdown.vue";
 import ReportTaskList from "./ReportTaskList.vue";
+import ReportTimeByPerson from "./ReportTimeByPerson.vue";
+import ReportTimeCard from "./ReportTimeCard.vue";
+import { useSprintTime } from "./useSprintTime";
 
 useProjectRouteSync();
 
@@ -127,6 +143,19 @@ watch(sprints, (list) => {
 });
 
 watch(selectedSprintId, fetchTasks, { immediate: true });
+
+const { time, failed: timeFailed, load: loadTime } = useSprintTime(
+  selectedProjectId,
+  selectedSprintId,
+);
+const minutesByTask = computed(
+  () => new Map(time.value?.tasks.map(({ taskId, minutes }) => [taskId, minutes])),
+);
+const closedMinutes = computed(() =>
+  taskList.value
+    .filter((task) => task.status === TaskStatus.CLOSED)
+    .reduce((sum, task) => sum + (minutesByTask.value.get(task.id) ?? 0), 0),
+);
 
 async function loadForProject() {
   await fetchMembersAndSprints();
@@ -230,6 +259,7 @@ const taskListRows = computed(() =>
       initials: task.assigneeId ? getInitials(assigneeName) : "–",
       avatarClass: task.assigneeId ? colorForKey(task.assigneeId) : AVATAR_NEUTRAL,
       points: task.storyPoint ?? 0,
+      minutes: minutesByTask.value.get(task.id) ?? 0,
     };
   }),
 );
