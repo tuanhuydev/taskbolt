@@ -1,4 +1,4 @@
-import { inject, ref, onUnmounted, type InjectionKey } from "vue";
+import { computed, inject, ref, onUnmounted, type InjectionKey } from "vue";
 import type {
 	I18nService,
 	ShellServiceRegistry,
@@ -152,7 +152,13 @@ export function useTaskboltTranslation() {
 		return i18nInstance.t(`taskbolt:${key}`);
 	};
 
-	return { t, isReady, i18n: i18nInstance };
+	/** Current language code, e.g. "en" or "vi-VN"; follows the shell's switch. */
+	const language = computed(() => {
+		void _tick.value;
+		return i18nInstance?.language ?? "en";
+	});
+
+	return { t, isReady, i18n: i18nInstance, language };
 }
 
 /**

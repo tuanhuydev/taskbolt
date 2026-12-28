@@ -1,15 +1,22 @@
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-4" :class="{ 'min-h-0 flex-1': editing }">
     <div v-if="!selectedProjectId" class="rounded-lg border bg-white p-6">
       <h2 class="text-2xl font-semibold">{{ t("wiki.title") }}</h2>
       <p class="mt-1 text-sm text-muted-foreground">{{ t("wiki.selectProjectPrompt") }}</p>
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-[16rem_1fr]">
-      <aside class="rounded-lg border bg-white p-3 self-start">
+    <!-- Writing takes the whole height, like a document window; the document scrolls inside. -->
+    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-[16rem_1fr]" :class="{ 'min-h-0 flex-1 grid-rows-1': editing }">
+      <aside
+        class="self-start rounded-lg border bg-white p-3"
+        :class="{ 'max-h-full overflow-y-auto max-md:hidden': editing }"
+      >
         <WikiTree />
       </aside>
-      <section class="min-w-0 rounded-lg border bg-white p-6">
+      <section
+        class="min-w-0 rounded-lg border bg-white"
+        :class="editing ? 'flex min-h-0 flex-col overflow-hidden' : 'p-6'"
+      >
         <router-view />
       </section>
     </div>
@@ -17,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { watch } from "vue";
+import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectRouteSync } from "@/shared/composables/useProjectRouteSync";
 import { useProjectContext } from "@/shared/composables/useProject";
@@ -39,6 +46,7 @@ const routeProjectId = (route.params.projectId as string | undefined) || null;
 if (routeProjectId && !selectedProjectId.value) setSelectedProjectId(routeProjectId);
 
 const wiki = provideWikiContext(selectedProjectId);
+const editing = computed(() => route.name === "wiki-page-edit");
 
 // Another project's slug means nothing here: fall back to the wiki index.
 watch(selectedProjectId, (_next, prev) => {

@@ -1,12 +1,22 @@
 <template>
-  <p v-if="loading" class="text-sm text-muted-foreground">{{ t("common.loading") }}</p>
-  <p v-else-if="!page" class="text-sm text-muted-foreground">{{ t("wiki.notFound") }}</p>
+  <p v-if="loading" class="p-6 text-sm text-muted-foreground">{{ t("common.loading") }}</p>
+  <p v-else-if="!page && !isNew" class="p-6 text-sm text-muted-foreground">{{ t("wiki.notFound") }}</p>
 
-  <div v-else class="flex flex-col gap-4">
+  <div v-else class="flex min-h-0 flex-1 flex-col">
+    <header class="flex flex-none items-center justify-between gap-3 border-b px-4 py-2">
+      <p class="min-w-0 truncate text-xs text-muted-foreground" role="status">{{ status }}</p>
+      <div class="flex flex-none gap-2">
+        <Button size="sm" variant="outline" @click="cancel">{{ t("wiki.cancel") }}</Button>
+        <Button size="sm" :disabled="saving || !canSave" :title="t('wiki.saveHint')" @click="save()">
+          {{ saving ? t("wiki.saving") : t("wiki.save") }}
+        </Button>
+      </div>
+    </header>
+
     <div
       v-if="conflict"
       role="alert"
-      class="flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-none flex-col gap-2 border-b border-destructive/40 bg-destructive/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <span>{{ t("wiki.conflictMessage") }}</span>
       <div class="flex flex-none gap-2">
@@ -15,48 +25,28 @@
       </div>
     </div>
 
-    <p v-if="readonly" class="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
-      {{ t("wiki.odxReadonly") }}
-    </p>
-
-    <div>
-      <label for="wiki-title" class="mb-1.5 block text-xs font-medium text-muted-foreground">
-        {{ t("wiki.titleLabel") }}
-      </label>
-      <Input id="wiki-title" v-model="title" :placeholder="t('wiki.titlePlaceholder')" :disabled="readonly" />
-    </div>
-
-    <div v-if="!readonly" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <div>
-        <p class="mb-1.5 text-xs font-medium text-muted-foreground">{{ t("wiki.contentLabel") }}</p>
-        <MarkdownEditor v-model="content" mode="source" />
-      </div>
-      <div class="min-w-0">
-        <p class="mb-1.5 text-xs font-medium text-muted-foreground">{{ t("wiki.preview") }}</p>
-        <div class="rounded-md border p-3">
-          <WikiContent :content="content" format="md" />
-        </div>
-      </div>
-    </div>
-    <div v-else class="rounded-md border p-3">
-      <WikiContent :content="page.content" :format="page.contentFormat" />
-    </div>
-
-    <div class="flex justify-end gap-2">
-      <Button variant="outline" @click="cancel">{{ t("wiki.cancel") }}</Button>
-      <Button v-if="!readonly" :disabled="saving || !title.trim()" @click="save()">
-        {{ saving ? t("wiki.saving") : t("wiki.save") }}
-      </Button>
-    </div>
+    <p v-if="broken" class="p-6 text-sm text-destructive" role="alert">{{ t("wiki.renderFailed") }}</p>
+    <WikiEditor
+      v-else
+      :key="editorKey"
+      ref="editor"
+      v-model:title="title"
+      class="flex-1"
+      :document="source"
+      :title-placeholder="t('wiki.untitled')"
+      :autofocus="isNew"
+      @change="contentRevision++"
+      @error="onEditorError"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
+import { parseOdx, type OdxDocument } from "@tuanhuydev/odx-render";
+import { withPrivateBlocksOf } from "@tuanhuydev/odx-render/editor";
 import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import MarkdownEditor from "@/shared/components/ui/markdown-editor/MarkdownEditor.vue";
 import { useProjectContext } from "@/shared/composables/useProject";
 import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
 import {
@@ -64,9 +54,10 @@ import {
   updateWikiPage,
   WikiVersionConflictError,
 } from "@/shared/services/wiki.service";
-import type { WikiPage } from "@/shared/types/wiki";
-import WikiContent from "./WikiContent.vue";
+import { WIKI_CONTENT_MAX_LENGTH, type WikiPage } from "@/shared/types/wiki";
+import WikiEditor from "./WikiEditor.vue";
 import { useWikiContext } from "./useWiki";
+import { NEW_PAGE_SLUG, wikiPageDocument } from "./wikiDocument";
 
 const { t } = useTaskboltTranslation();
 const route = useRoute();
@@ -76,21 +67,36 @@ const toast = useToast();
 const wiki = useWikiContext();
 const { selectedProjectId } = useProjectContext();
 
-const page = ref<WikiPage | null>(null);
+/** Null while writing a new page: it is created by the first save. */
+const page = shallowRef<WikiPage | null>(null);
 // Latest server copy, fetched after a 409; its version is what "overwrite" sends.
-const serverPage = ref<WikiPage | null>(null);
+const serverPage = shallowRef<WikiPage | null>(null);
+/** What the editor opens. Read once per `editorKey`. */
+const source = shallowRef<OdxDocument | string | null>(null);
+const editorKey = ref(0);
+const editor = useTemplateRef<InstanceType<typeof WikiEditor>>("editor");
 const title = ref("");
-const content = ref("");
 const loading = ref(false);
 const saving = ref(false);
 const conflict = ref(false);
+/** The stored content cannot be opened. Saving is off, so it cannot be overwritten either. */
+const broken = ref(false);
 
-// .odx pages are authored in One Doc; only markdown pages are editable here.
-const readonly = computed(() => page.value?.contentFormat === "odx");
+// The editor owns the content; this only counts its changes.
+const contentRevision = ref(0);
+const savedRevision = ref(0);
 
-const dirty = computed(
-  () => !!page.value && !readonly.value && (title.value !== page.value.title || content.value !== page.value.content),
-);
+const isNew = computed(() => !page.value && route.params.slug === NEW_PAGE_SLUG);
+const contentDirty = computed(() => contentRevision.value !== savedRevision.value);
+const dirty = computed(() => contentDirty.value || title.value !== (page.value?.title ?? ""));
+// A new page may be saved without a title (it becomes "Untitled"); an existing one keeps one.
+const canSave = computed(() => !broken.value && (isNew.value || !!title.value.trim()));
+
+const status = computed(() => {
+  if (dirty.value && page.value?.contentFormat === "md" && contentDirty.value) return t("wiki.unsavedMarkdown");
+  if (dirty.value) return t("wiki.unsaved");
+  return isNew.value ? t("wiki.newPageHint") : "";
+});
 
 function confirmLeave(): boolean {
   return !dirty.value || window.confirm(t("wiki.unsavedConfirm"));
@@ -103,23 +109,54 @@ onBeforeRouteUpdate((to, from) => {
   return true;
 });
 
+function onBeforeUnload(event: BeforeUnloadEvent) {
+  if (dirty.value) event.preventDefault();
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== "s" || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (canSave.value && dirty.value && !conflict.value) void save({ stay: true });
+}
+
+onMounted(() => {
+  window.addEventListener("beforeunload", onBeforeUnload);
+  window.addEventListener("keydown", onKeydown);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("beforeunload", onBeforeUnload);
+  window.removeEventListener("keydown", onKeydown);
+});
+
+/** Shows a stored page (or an empty one) in a fresh editor, dropping whatever was there. */
+function open(next: WikiPage | null) {
+  page.value = next;
+  serverPage.value = null;
+  title.value = next?.title ?? "";
+  source.value = next ? wikiPageDocument(next) : null;
+  conflict.value = false;
+  broken.value = false;
+  contentRevision.value = 0;
+  savedRevision.value = 0;
+  editorKey.value++;
+}
+
+function onEditorError(error: unknown) {
+  console.error("Error opening wiki page in the editor:", error);
+  broken.value = true;
+}
+
 // Each load gets a token; only the latest request may write state.
 let loadSeq = 0;
 
-function resetEditState() {
-  page.value = null;
-  serverPage.value = null;
-  title.value = "";
-  content.value = "";
-  conflict.value = false;
-}
-
 async function load() {
-  const token = ++loadSeq;
   const slug = route.params.slug as string | undefined;
   const projectId = selectedProjectId.value;
-  resetEditState();
-  if (!apiClient || !slug || !projectId) {
+  // The URL caught up with the open page (first save, rename): keep the running editor.
+  if (page.value && page.value.slug === slug && page.value.projectId === projectId) return;
+  const token = ++loadSeq;
+  open(null);
+  if (!apiClient || !slug || !projectId || slug === NEW_PAGE_SLUG) {
     loading.value = false;
     return;
   }
@@ -129,16 +166,9 @@ async function load() {
   try {
     const result = await getWikiPageBySlug(apiClient, projectId, slug);
     if (!isCurrent()) return;
-    page.value = result;
-    title.value = result.title;
-    content.value = result.content;
+    open(result);
     // Reached through an old slug (the page was renamed): canonicalise the URL.
-    if (result.slug && result.slug !== slug) {
-      void router.replace({
-        name: "wiki-page-edit",
-        params: { ...route.params, slug: result.slug },
-      });
-    }
+    if (result.slug && result.slug !== slug) followSlug(result.slug);
   } catch (error) {
     if (!isCurrent()) return;
     console.error("Error loading wiki page:", error);
@@ -149,6 +179,12 @@ async function load() {
 }
 
 watch(() => [route.params.slug, selectedProjectId.value], load, { immediate: true });
+
+/** Points the edit URL at the page's current slug without touching the editor. */
+function followSlug(slug: string) {
+  if (slug === route.params.slug) return;
+  void router.replace({ name: "wiki-page-edit", params: { ...route.params, slug } });
+}
 
 function backToView(slug: string) {
   // A rename changes the slug: the old edit URL is dead, so replace it
@@ -163,10 +199,11 @@ function backToView(slug: string) {
 
 function cancel() {
   // The leave guard asks for confirmation when there are unsaved changes.
-  backToView(route.params.slug as string);
+  if (page.value) backToView(page.value.slug);
+  else void router.push({ name: "wiki", params: { projectId: selectedProjectId.value ?? undefined } });
 }
 
-/** Keeps the draft; just replaces the base page so "dirty" stays accurate. */
+/** Keeps the draft; the copy is only used by the two conflict buttons. */
 async function fetchServerCopy() {
   const slug = route.params.slug as string | undefined;
   const projectId = selectedProjectId.value;
@@ -180,48 +217,78 @@ async function fetchServerCopy() {
 }
 
 function discardMine() {
-  const latest = serverPage.value;
-  if (!latest) {
-    void load();
+  const latest = serverPage.value ?? null;
+  if (latest) {
+    open(latest);
     return;
   }
-  page.value = latest;
-  title.value = latest.title;
-  content.value = latest.content;
-  serverPage.value = null;
-  conflict.value = false;
+  page.value = null;
+  void load();
 }
 
 function overwriteWithMine() {
-  if (!serverPage.value) return;
-  void save(serverPage.value.version);
+  if (serverPage.value) void save({ over: serverPage.value });
 }
 
-async function save(versionOverride?: number) {
-  if (!apiClient || !page.value || readonly.value) return;
+/** The draft as .odx text. `over` is the newer version it replaces, if any. */
+function serialize(over?: WikiPage): string | null {
+  const mine = editor.value?.getDocument();
+  if (!mine) return null;
+  if (!over) return JSON.stringify(mine);
+  // The editor does not show private blocks, so the author cannot have meant to undo what
+  // happened to them in the newer version: take them from there.
+  const theirs = wikiPageDocument(over);
+  return JSON.stringify(withPrivateBlocksOf(mine, typeof theirs === "string" ? parseOdx(theirs) : theirs));
+}
+
+/**
+ * `stay` keeps the editor open (Ctrl/Cmd+S); otherwise the saved page is shown.
+ * Only what changed is sent, so renaming a Markdown page leaves its content as it is.
+ */
+async function save({ stay = false, over }: { stay?: boolean; over?: WikiPage } = {}) {
+  if (!apiClient || saving.value || !canSave.value) return;
+  const current = page.value;
+  if (current && !dirty.value) {
+    backToView(current.slug);
+    return;
+  }
+  const revision = contentRevision.value;
+  const newTitle = title.value.trim() || t("wiki.untitled");
   saving.value = true;
   try {
-    const updated = await updateWikiPage(apiClient, page.value.id, {
-      version: versionOverride ?? page.value.version,
-      title: title.value.trim(),
-      content: content.value,
-      contentFormat: "md",
-    });
-    // Saved: the draft now equals the server copy, so leaving isn't "unsaved".
-    page.value = updated;
-    title.value = updated.title;
-    content.value = updated.content;
+    const content = !current || contentDirty.value ? serialize(over) : undefined;
+    if (content === null) return;
+    if (content && content.length > WIKI_CONTENT_MAX_LENGTH) {
+      toast.error(t("wiki.tooLarge"));
+      return;
+    }
+    const body = content === undefined ? {} : { content, contentFormat: "odx" as const };
+    const saved = current
+      ? await updateWikiPage(apiClient, current.id, {
+          version: over?.version ?? current.version,
+          title: newTitle,
+          ...body,
+        })
+      : await wiki.addPage({ title: newTitle, parentId: (route.query.parent as string) || null, ...body });
+
+    page.value = saved;
     conflict.value = false;
-    wiki.patchPage({
-      id: updated.id,
-      parentId: updated.parentId,
-      slug: updated.slug,
-      title: updated.title,
-      order: updated.order,
-      updatedAt: updated.updatedAt,
-    });
+    // Text typed while the request ran is still unsaved.
+    if (title.value.trim() === newTitle || !title.value.trim()) title.value = saved.title;
+    savedRevision.value = revision;
+    if (current) {
+      wiki.patchPage({
+        id: saved.id,
+        parentId: saved.parentId,
+        slug: saved.slug,
+        title: saved.title,
+        order: saved.order,
+        updatedAt: saved.updatedAt,
+      });
+    }
     toast.success(t("wiki.saved"));
-    backToView(updated.slug);
+    if (stay || dirty.value) followSlug(saved.slug);
+    else backToView(saved.slug);
   } catch (error) {
     if (error instanceof WikiVersionConflictError) {
       // One feedback channel: the banner. The draft stays untouched.
@@ -229,7 +296,7 @@ async function save(versionOverride?: number) {
       await fetchServerCopy();
     } else {
       console.error("Error saving wiki page:", error);
-      toast.error(t("wiki.saveFailed"));
+      toast.error(t(current ? "wiki.saveFailed" : "wiki.createFailed"));
     }
   } finally {
     saving.value = false;

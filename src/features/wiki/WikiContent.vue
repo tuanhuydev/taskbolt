@@ -1,6 +1,7 @@
 <template>
   <p v-if="rendered.error" class="text-sm text-destructive">{{ t("wiki.renderFailed") }}</p>
-  <OdxContent v-else ref="odx" :html="rendered.html" />
+  <!-- Pages written in the block editor read the way they were written. -->
+  <OdxContent v-else ref="odx" class="wiki-content" :html="rendered.html" :class="{ 'odx-editor-look': format === 'odx' }" />
 </template>
 
 <script setup lang="ts">
@@ -27,3 +28,10 @@ watch(rendered, (value) => emit("toc", value.toc), { immediate: true });
 
 defineExpose({ el });
 </script>
+
+<style>
+/* Same font as while writing (see WikiEditor.vue). */
+.wiki-content {
+  --odx-editor-font: "Google Sans", Roboto, Helvetica, Arial, sans-serif;
+}
+</style>
