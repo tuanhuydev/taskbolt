@@ -39,6 +39,13 @@ const routes = [
 		component: () => import("@/features/backlogs/TaskLinkPage.vue"),
 	},
 	{
+		// ?week=<any day> opens that day's week. The project only decides which
+		// tasks are offered first: the week shows every project.
+		path: "/:projectId?/timesheet",
+		name: "timesheet",
+		component: () => import("@/features/timesheet/TimesheetPage.vue"),
+	},
+	{
 		path: "/:projectId?/reports",
 		name: "reports",
 		component: () => import("@/features/reports/ReportsPage.vue"),

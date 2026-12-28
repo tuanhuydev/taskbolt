@@ -64,6 +64,7 @@ features/
 ├── home/              # Home / dashboard
 ├── active-sprint/     # Active sprint view
 ├── backlogs/          # Task CRUD (most complex feature)
+├── timesheet/         # My week: log time per task and day
 ├── reports/           # Reporting views
 ├── configure/         # Config — nested routes for projects
 └── projects/          # Project detail (child of configure)
@@ -77,12 +78,13 @@ features/
 | `active-sprint` | `/:projectId?/active-sprint` | |
 | `backlogs` | `/:projectId?/backlogs` | `?task=<id>` pre-selects a task |
 | `task-link` | `/tasks/:taskId` | Resolves a bare task id, redirects into `backlogs` |
+| `timesheet` | `/:projectId?/timesheet` | `?week=<YYYY-MM-DD>` opens that day's week |
 | `reports` | `/:projectId?/reports` | |
 | `configure-home` | `/configure/:projectId?` | Parent layout; own `:projectId` semantics, not part of the shared prefix below |
 | `project-list` | `/configure/projects` | |
 | `project-detail` | `/configure/projects/:projectId` | |
 
-`home`, `active-sprint`, `backlogs`, and `reports` share an optional `:projectId` URL prefix kept in sync with the selected-project context (picked in the shell appbar slot) via `useProjectRouteSync()` (`src/shared/composables/useProjectRouteSync.ts`) — call it once per page. No prefix means the personal workspace; selecting a project rewrites the URL to include it, and opening a project-scoped URL directly selects that project.
+`home`, `active-sprint`, `backlogs`, `timesheet`, and `reports` share an optional `:projectId` URL prefix kept in sync with the selected-project context (picked in the shell appbar slot) via `useProjectRouteSync()` (`src/shared/composables/useProjectRouteSync.ts`) — call it once per page. No prefix means the personal workspace; selecting a project rewrites the URL to include it, and opening a project-scoped URL directly selects that project.
 
 **Always use named routes** — base path changes in shell (`/dashboard/taskbolt`):
 ```typescript
