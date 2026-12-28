@@ -34,6 +34,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
 <template>
   <DropdownMenuPortal>
     <DropdownMenuContent
+      data-mfex-app="taskbolt"
       v-bind="forwarded"
       :class="
         cn(

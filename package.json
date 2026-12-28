@@ -51,6 +51,7 @@
     "happy-dom": "^20.10.2",
     "i18next": "^26.0.3",
     "postcss": "^8.5.8",
+    "postcss-selector-parser": "^7.2.1",
     "sass": "^1.69.5",
     "tailwindcss": "^4.2.2",
     "typescript": "~5.4.0",

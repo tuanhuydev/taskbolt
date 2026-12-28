@@ -20,6 +20,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
   <DialogPortal to="body">
     <DialogOverlay />
     <DialogContent
+      data-mfex-app="taskbolt"
       data-slot="dialog-content"
       v-bind="forwarded"
       :class="

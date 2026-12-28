@@ -32,6 +32,13 @@ pnpm vitest run tests/services/project.service.test.ts
   - `GIT_CONFIG_VALUE_0` = `https://github.com/tuanhuydev/odx-render`
 - **To upgrade:** change the commit in `package.json` and `pnpm-workspace.yaml`, then run `pnpm install`.
 
+## Styles stay inside the app
+
+`postcss-app-scope.js` limits all of Taskbolt's CSS to `[data-mfex-app="taskbolt"]` at build time, so it can't change the shell or other mini apps. Write styles as usual.
+
+- Anything rendered outside `#taskbolt` (a popup in `<body>`, the shell's appbar slot) needs `data-mfex-app="taskbolt"` on its own element, or it has no styles. The components in `src/shared/components/ui` already have it.
+- Page-wide rules (`html`, `body`, `:root`) apply to the app's container. Put them in `@layer base`, or they beat utility classes.
+
 ## Architecture
 
 This is a **Vue 3 micro-frontend remote** served via Module Federation v2 (Rsbuild/Rspack), consumed by a React shell application.

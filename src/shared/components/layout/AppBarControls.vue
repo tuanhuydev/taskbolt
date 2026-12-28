@@ -1,7 +1,7 @@
 <template>
   <!-- Sized like the shell's chat search: full width on phones, 300px at most
        above that. The button sits at the far end of the slot. -->
-  <div class="flex w-full min-w-0 items-center justify-between gap-3">
+  <div data-mfex-app="taskbolt" class="flex w-full min-w-0 items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 items-center gap-2">
       <!-- The platform's sidebar toggle: this icon, first in the slot. Only
            shown where the sidebar is. -->
