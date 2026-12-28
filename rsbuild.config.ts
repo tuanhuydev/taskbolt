@@ -11,6 +11,9 @@ if (isProductionDeploy && !process.env.APP_AUTH_URL) {
 }
 import { pluginVue } from "@rsbuild/plugin-vue";
 import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
+import packageJson from "./package.json";
+
+const reactVersion = packageJson.dependencies.react;
 
 export default defineConfig({
 	plugins: [
@@ -28,6 +31,13 @@ export default defineConfig({
 					requiredVersion: "^3.5.22",
 					eager: true,
 				},
+				// Only the wiki's block editor uses React. The shell's copy is used when it is
+				// the exact version of our react-dom/client (which the shell does not share, and
+				// which refuses any other version of react); otherwise ours is loaded. The editor
+				// is a React root of its own, so a second copy is safe.
+				react: { singleton: false, requiredVersion: reactVersion },
+				"react-dom": { singleton: false, requiredVersion: reactVersion },
+				"react/jsx-runtime": { singleton: false, requiredVersion: reactVersion },
 			},
 			dts: false, // Disable type generation for Vue files
 		}),

@@ -6,7 +6,7 @@
     <div class="min-w-0">
       <header class="mb-4 flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h2 class="text-2xl font-semibold break-words">{{ page.title }}</h2>
+          <h2 class="text-[30px] leading-tight font-bold break-words">{{ page.title }}</h2>
           <p class="text-xs text-muted-foreground">
             {{ t("wiki.updatedAt") }} {{ formattedUpdatedAt }}
           </p>
@@ -15,7 +15,7 @@
           <Button variant="outline" size="sm" @click="exportOdx">
             <Download />{{ t("wiki.exportOdx") }}
           </Button>
-          <Button v-if="page.contentFormat === 'md'" variant="outline" size="sm" @click="goEdit">
+          <Button variant="outline" size="sm" @click="goEdit">
             <Pencil />{{ t("wiki.edit") }}
           </Button>
         </div>

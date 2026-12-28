@@ -77,13 +77,14 @@ describe("WikiPageView", () => {
     expect(html).not.toMatch(/javascript:/i);
   });
 
-  it("renders odx pages read-only (no edit button)", async () => {
+  it("renders odx pages with the look of the editor, and they can be edited", async () => {
     const doc = JSON.stringify({
       root: { type: "root", version: 1, children: [{ type: "paragraph", version: 1, children: [{ type: "text", version: 1, text: "hello odx", format: 0 }] }] },
     });
     const wrapper = await mountView(page(doc, "odx"));
     expect(wrapper.text()).toContain("hello odx");
-    expect(wrapper.text()).not.toContain("wiki.edit");
+    expect(wrapper.text()).toContain("wiki.edit");
+    expect(wrapper.find(".odx-editor-look").exists()).toBe(true);
   });
 
   it("shows mind maps, saved folds and saved sizes from odx pages", async () => {

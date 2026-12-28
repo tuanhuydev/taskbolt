@@ -162,6 +162,29 @@ describe("useWiki", () => {
     });
   });
 
+  describe("creating pages", () => {
+    it("opens the editor without storing anything", async () => {
+      const { ctx } = await setup();
+      ctx.createPage("b");
+      await flushPromises();
+      expect(router.currentRoute.value).toMatchObject({ name: "wiki-page-edit", params: { projectId: "p1", slug: "_new" }, query: { parent: "b" } });
+      expect(wikiService.createWikiPage).not.toHaveBeenCalled();
+    });
+
+    it("stores a page as the last of its siblings and reloads the list", async () => {
+      const { ctx } = await setup();
+      await ctx.reload();
+      const created = { ...summary("n", "n", 1, "b") };
+      vi.mocked(wikiService.createWikiPage).mockResolvedValueOnce(created as never);
+      vi.mocked(wikiService.getWikiPages).mockResolvedValueOnce([...PAGES, created]);
+      expect(await ctx.addPage({ title: "N", parentId: "b", content: "{}", contentFormat: "odx" })).toBe(created);
+      expect(wikiService.createWikiPage).toHaveBeenCalledWith(expect.anything(), {
+        projectId: "p1", title: "N", parentId: "b", content: "{}", contentFormat: "odx", order: 3,
+      });
+      expect(ctx.pages.value).toHaveLength(4);
+    });
+  });
+
   describe("moveBy serialization", () => {
     it("issues PATCH/POSTs one at a time and flags busy", async () => {
       vi.mocked(wikiService.getWikiPages).mockResolvedValue([summary("a", "a", 0), summary("b", "b", 1)]);

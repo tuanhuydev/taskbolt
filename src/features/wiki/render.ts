@@ -17,7 +17,11 @@ export function renderWikiContent(content: string, format: WikiContentFormat): R
     const doc: OdxDocument =
       format === "odx" ? (JSON.parse(content) as OdxDocument) : markdownToOdx(content);
     return {
-      html: renderToHtml(doc, { linkTarget: "_blank" }),
+      html: renderToHtml(doc, {
+        linkTarget: "_blank",
+        // Written in the block editor: blank lines count, as they do there.
+        blankLines: format === "odx",
+      }),
       toc: extractToc(doc),
       error: false,
     };

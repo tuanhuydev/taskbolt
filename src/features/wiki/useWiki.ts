@@ -7,7 +7,8 @@ import {
   getWikiPages,
   moveWikiPage,
 } from "@/shared/services/wiki.service";
-import type { WikiPageSummary } from "@/shared/types/wiki";
+import type { CreateWikiPagePayload, WikiPage, WikiPageSummary } from "@/shared/types/wiki";
+import { NEW_PAGE_SLUG } from "./wikiDocument";
 import { buildWikiTree, findSiblings, flattenWikiTree, type WikiTreeNode } from "./wikiTree";
 
 export interface WikiContext {
@@ -20,8 +21,10 @@ export interface WikiContext {
   /** True while a mutation (create/delete/move) is in flight; tree actions disable. */
   busy: Ref<boolean>;
   reload: () => Promise<void>;
-  /** Creates a page (default title) and opens it in the editor. */
-  createPage: (parentId: string | null) => Promise<void>;
+  /** Opens the editor on an empty page. Nothing is stored until it is saved. */
+  createPage: (parentId: string | null) => void;
+  /** Stores a new page as the last of its siblings and refreshes the list. Throws on failure. */
+  addPage: (page: Pick<CreateWikiPagePayload, "title" | "content" | "contentFormat"> & { parentId: string | null }) => Promise<WikiPage>;
   removePage: (id: string) => Promise<void>;
   moveBy: (id: string, delta: -1 | 1) => Promise<void>;
   moveToTop: (id: string) => Promise<void>;
@@ -95,29 +98,22 @@ export function provideWikiContext(projectId: Ref<string | null>): WikiContext {
     }
   }
 
-  async function createPage(parentId: string | null) {
-    if (!apiClient || !projectId.value) return;
-    await exclusive(async () => {
-      try {
-        const siblings = pages.value.filter((p) => (p.parentId ?? null) === parentId);
-        const order = siblings.reduce((max, p) => Math.max(max, p.order + 1), 0);
-        const page = await createWikiPage(apiClient, {
-          projectId: projectId.value as string,
-          title: t("wiki.untitled"),
-          parentId,
-          order,
-        });
-        await reload();
-        router.push({
-          name: "wiki-page-edit",
-          params: { projectId: projectId.value ?? undefined, slug: page.slug },
-        });
-      } catch (err) {
-        console.error("Error creating wiki page:", err);
-        toast.error(t("wiki.createFailed"));
-      }
+  function createPage(parentId: string | null) {
+    void router.push({
+      name: "wiki-page-edit",
+      params: { projectId: projectId.value ?? undefined, slug: NEW_PAGE_SLUG },
+      query: parentId ? { parent: parentId } : {},
     });
   }
+
+  const addPage: WikiContext["addPage"] = async (page) => {
+    if (!apiClient || !projectId.value) throw new Error("No project selected");
+    const siblings = pages.value.filter((p) => (p.parentId ?? null) === page.parentId);
+    const order = siblings.reduce((max, p) => Math.max(max, p.order + 1), 0);
+    const created = await createWikiPage(apiClient, { ...page, projectId: projectId.value, order });
+    await reload();
+    return created;
+  };
 
   /** True when `id` is the page open in the router, or one of its ancestors. */
   function isOpenOrAncestorOfOpen(id: string): boolean {
@@ -205,7 +201,7 @@ export function provideWikiContext(projectId: Ref<string | null>): WikiContext {
     void reload();
   });
 
-  const ctx: WikiContext = { pages, tree, loading, loaded, error, busy, reload, createPage, removePage, moveBy, moveToTop, patchPage };
+  const ctx: WikiContext = { pages, tree, loading, loaded, error, busy, reload, createPage, addPage, removePage, moveBy, moveToTop, patchPage };
   provide(WikiContextKey, ctx);
   return ctx;
 }

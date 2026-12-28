@@ -1,5 +1,9 @@
 export type WikiContentFormat = "md" | "odx";
 
+/** Limits enforced by mfex-api (src/wiki/dto). */
+export const WIKI_CONTENT_MAX_LENGTH = 500_000;
+export const WIKI_TITLE_MAX_LENGTH = 200;
+
 /** Lightweight row returned by `GET /wiki?projectId=` (no content). */
 export interface WikiPageSummary {
   id: string;
