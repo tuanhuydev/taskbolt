@@ -62,9 +62,12 @@
       <span v-else class="text-sm text-muted-foreground">—</span>
     </div>
 
-    <div class="h-px bg-border"></div>
+    <!-- Time belongs to a project: a personal task has none. -->
+    <template v-if="task.projectId">
+      <div class="h-px bg-border"></div>
 
-    <TaskTimeSection :task="task" />
+      <TaskTimeSection :task="task" />
+    </template>
 
     <div class="h-px bg-border"></div>
 

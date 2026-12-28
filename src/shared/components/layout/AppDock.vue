@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
-import { navItems } from "./navItems";
+import { useNavItems } from "./navItems";
 
 defineProps<{
   currentRouteName?: string;
@@ -39,4 +39,5 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTaskboltTranslation();
+const navItems = useNavItems();
 </script>

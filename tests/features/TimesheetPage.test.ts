@@ -30,6 +30,7 @@ function createServer() {
       { id: "aaaaaa01", title: "Fix token refresh", projectId: "p1", updatedAt: "3" },
       { id: "bbbbbb02", title: "Homepage copy", projectId: "p2", updatedAt: "2" },
       { id: "cccccc03", title: "My notes", projectId: null, updatedAt: "1" },
+      { id: "dddddd04", title: "Release notes", projectId: "p1", updatedAt: "0" },
     ],
     inProgress: [] as string[],
     canLog: {} as Record<string, boolean>,
@@ -116,7 +117,7 @@ describe("TimesheetPage", () => {
     createdAt: date,
   });
 
-  async function open(query = "", width = 1200) {
+  async function open(query = "", width = 1200, projectId: string | null = "p1") {
     Object.defineProperty(window, "innerWidth", { value: width, configurable: true, writable: true });
     router = createRouter({
       history: createMemoryHistory(),
@@ -131,7 +132,7 @@ describe("TimesheetPage", () => {
       global: {
         plugins: [router],
         provide: {
-          [ProjectContextKey as symbol]: { selectedProjectId: ref("p1"), setSelectedProjectId: vi.fn() },
+          [ProjectContextKey as symbol]: { selectedProjectId: ref(projectId), setSelectedProjectId: vi.fn() },
         },
       },
     });
@@ -176,20 +177,29 @@ describe("TimesheetPage", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows the week's time with totals, and in-progress tasks without any", async () => {
-    server.state.entries = [entry("aaaaaa01", MONDAY, 90), entry("bbbbbb02", MONDAY, 45, "Hero text")];
-    server.state.inProgress = ["cccccc03"];
+  it("shows the project's time with totals, and in-progress tasks without any", async () => {
+    server.state.entries = [entry("aaaaaa01", MONDAY, 90, "Hero text"), entry("bbbbbb02", MONDAY, 45)];
+    server.state.inProgress = ["cccccc03", "dddddd04"];
     await open();
 
     const rows = wrapper.findAll("tbody tr").map((row) => row.find("th").text());
-    expect(rows[0]).toContain("Apollo");
-    expect(rows[2]).toContain("My notes");
-    expect(rows[2]).toContain("Personal workspace");
+    // Another project's time and personal tasks stay out.
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("Fix token refresh");
+    expect(rows[1]).toContain("Release notes");
+    expect(rows[1]).toContain("Apollo");
     expect(cell("Fix token refresh", "28 Dec").element.value).toBe("1h 30m");
-    expect(cell("Homepage copy", "28 Dec").attributes("aria-label")).toContain("has a note");
+    expect(cell("Fix token refresh", "28 Dec").attributes("aria-label")).toContain("has a note");
     const totals = wrapper.findAll("tfoot td").map((node) => node.text());
-    expect(totals[0]).toBe("2h 15m");
-    expect(totals.at(-1)).toBe("2h 15m");
+    expect(totals[0]).toBe("1h 30m");
+    expect(totals.at(-1)).toBe("1h 30m");
+  });
+
+  it("has no timesheet in the personal workspace", async () => {
+    await open("", 1200, null);
+    expect(wrapper.text()).toContain("The personal workspace has no timesheet");
+    expect(wrapper.find("table").exists()).toBe(false);
+    expect(server.state.log).toEqual([]);
   });
 
   it("saves on Enter, shows the time as it reads it, and doesn't save twice on blur", async () => {
@@ -380,21 +390,24 @@ describe("TimesheetPage", () => {
     expect(wrapper.text()).toContain("No time logged this week");
   });
 
-  it("adds a picked task as a row", async () => {
+  it("offers only the project's tasks, and adds the picked one as a row", async () => {
     await open();
     button("Add task").click();
     await flushPromises();
-    await setInput("#task-search", "home");
-    const picks = Array.from(document.querySelectorAll('[role="dialog"] button')).map((b) => b.textContent);
-    const found = picks.filter((text) => text?.includes("·"));
-    expect(found).toHaveLength(1);
-    expect(found[0]).toContain("Website");
-    Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
-      .find((b) => b.textContent?.includes("Homepage copy"))!
-      .click();
+    const offered = () =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')).filter((b) =>
+        b.textContent?.includes("·"),
+      );
+    expect(offered().map((b) => b.textContent)).toEqual([
+      expect.stringContaining("Fix token refresh"),
+      expect.stringContaining("Release notes"),
+    ]);
+    await setInput("#task-search", "release");
+    expect(offered()).toHaveLength(1);
+    offered()[0].click();
     await flushPromises();
-    await type("Homepage copy", "28 Dec", "45m");
-    expect(server.state.entries[0]).toMatchObject({ taskId: "bbbbbb02", date: MONDAY, minutes: 45 });
+    await type("Release notes", "28 Dec", "45m");
+    expect(server.state.entries[0]).toMatchObject({ taskId: "dddddd04", date: MONDAY, minutes: 45 });
   });
 
   describe("Log time form", () => {
@@ -442,7 +455,7 @@ describe("TimesheetPage", () => {
       expect(wrapper.text()).toContain("No time logged this week");
     });
 
-    it("lets someone who can't log on a task choose another", async () => {
+    it("offers no save to someone who can't log in the project", async () => {
       server.state.canLog = { p1: false };
       await open();
       button("Log time").click();
@@ -450,8 +463,8 @@ describe("TimesheetPage", () => {
       await pickTask("Fix token refresh");
       expect(inDialog("form").textContent).toContain("You don't have permission to log time");
       expect(button("Save", inDialog("form"))).toBeUndefined();
-      await pickTask("Homepage copy");
-      expect(button("Save", inDialog("form"))).toBeDefined();
+      await pickTask("Release notes");
+      expect(inDialog("form").textContent).toContain("Release notes");
     });
 
     it("says how much still fits", async () => {
@@ -481,11 +494,11 @@ describe("TimesheetPage", () => {
   describe("on a narrow screen", () => {
     it("lists the chosen day's tasks and removes time from the form", async () => {
       server.state.entries = [entry("aaaaaa01", TUESDAY, 90), entry("bbbbbb02", TODAY, 30)];
-      server.state.inProgress = ["cccccc03"];
+      server.state.inProgress = ["dddddd04"];
       await open("", 375);
       expect(wrapper.find("table").exists()).toBe(false);
       expect(wrapper.text()).toContain("Today, Wed 30 Dec");
-      expect(wrapper.text()).toContain("In Progress · Personal workspace");
+      expect(wrapper.text()).toContain("In Progress · Apollo");
 
       await wrapper.find('button[aria-label^="Tue 29 Dec"]').trigger("click");
       const card = wrapper.findAll("button").find((node) => node.text().includes("Fix token refresh"))!;
@@ -498,7 +511,7 @@ describe("TimesheetPage", () => {
     });
 
     it("doesn't offer to log on a future day", async () => {
-      server.state.inProgress = ["cccccc03"];
+      server.state.inProgress = ["dddddd04"];
       await open("", 375);
       await wrapper.find('button[aria-label^="Fri 1 Jan"]').trigger("click");
       expect(wrapper.text()).toContain("No time on Fri 1 Jan");

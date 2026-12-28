@@ -152,13 +152,13 @@ describe("Team week", () => {
     await open("/p1/timesheet?tab=team");
     expect(isTeam()).toBe(false);
     expect(button("Team")).toBeUndefined();
-    expect(wrapper.text()).toContain("Your time in every project");
+    expect(wrapper.text()).toContain("Your time in this project");
   });
 
-  it("has no tab in the personal workspace", async () => {
+  it("has no timesheet in the personal workspace", async () => {
     await open("/timesheet?tab=team");
     expect(button("Team")).toBeUndefined();
-    expect(requests).toEqual(["mine"]);
+    expect(requests).toEqual([]);
   });
 
   it("returns to My week when the next project isn't theirs to manage", async () => {

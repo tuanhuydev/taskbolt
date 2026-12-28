@@ -39,8 +39,8 @@ const routes = [
 		component: () => import("@/features/backlogs/TaskLinkPage.vue"),
 	},
 	{
-		// ?week=<any day> opens that day's week. The project only decides which
-		// tasks are offered first: the week shows every project.
+		// ?week=<any day> opens that day's week of the project. The personal
+		// workspace has no timesheet.
 		path: "/:projectId?/timesheet",
 		name: "timesheet",
 		component: () => import("@/features/timesheet/TimesheetPage.vue"),

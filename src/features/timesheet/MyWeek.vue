@@ -89,6 +89,7 @@ import { computed, ref, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { Lock } from "lucide-vue-next";
 import { Button } from "@/shared/components/ui/button";
+import { useProjectContext } from "@/shared/composables/useProject";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import {
   LogTimeForm,
@@ -105,14 +106,17 @@ import WeekGrid from "./WeekGrid.vue";
 import WeekHeader from "./WeekHeader.vue";
 import type { TimesheetTab, WeekViewProps } from "./weekView";
 
-/** The signed-in person's own week, across every project. */
+/** The signed-in person's own week in the selected project. */
 const props = defineProps<WeekViewProps>();
 const emit = defineEmits<{ week: [day: string]; tab: [tab: TimesheetTab] }>();
 
 const { t } = useTaskboltTranslation();
 const router = useRouter();
 
-const week = provideMyWeek(toRef(props, "monday"), toRef(props, "today"));
+const { selectedProjectId } = useProjectContext();
+const week = provideMyWeek(toRef(props, "monday"), toRef(props, "today"), {
+  projectId: selectedProjectId,
+});
 const ready = computed(() => !week.loading.value && !week.error.value);
 
 const pickedDay = ref<string | null>(null);
