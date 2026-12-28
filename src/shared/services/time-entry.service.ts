@@ -5,6 +5,7 @@ import type {
   LoggedTask,
   SaveTimeEntryPayload,
   TaskTime,
+  TeamTime,
   TimeEntry,
   TimeEntryAccess,
 } from "@/shared/types/time-entry";
@@ -55,6 +56,10 @@ export const getTimeEntryAccess = (apiClient: ApiClient, projectId: string) =>
 /** Everyone's time on one task, and the signed-in person's own entries. */
 export const getTaskTime = (apiClient: ApiClient, taskId: string) =>
   send<TaskTime>(apiClient, `/task/${encodeURIComponent(taskId)}`, { method: "GET" });
+
+/** Everyone's time on a project, for the people who manage it. */
+export const getTeamTime = (apiClient: ApiClient, projectId: string, from: string, to: string) =>
+  send<TeamTime>(apiClient, `/team?${buildQuery({ projectId, from, to })}`, { method: "GET" });
 
 /** Creates or replaces the entry for that task and day. */
 export const saveTimeEntry = (apiClient: ApiClient, payload: SaveTimeEntryPayload) =>

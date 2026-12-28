@@ -16,7 +16,7 @@
               :class="{ 'bg-teal-50 text-teal-700': day === week.today.value }"
               :aria-current="day === week.today.value ? 'date' : undefined"
             >
-              {{ heading(day) }}
+              {{ shortDay(day) }}
             </span>
           </th>
           <th scope="col" class="pr-4 text-right font-semibold">{{ t("timesheet.total") }}</th>
@@ -84,9 +84,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
-import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
-import { TaskLabel, useMyWeek, type WeekRow } from "@/shared/domain-ui/time";
-import { formatDay } from "@/shared/lib/calendar-day";
+import { TaskLabel, useDayText, useMyWeek, type WeekRow } from "@/shared/domain-ui/time";
 import { formatMinutes, MINUTES_PER_DAY } from "@/shared/lib/duration";
 import TimeCell from "./TimeCell.vue";
 
@@ -95,7 +93,7 @@ const emit = defineEmits<{
   "open-task": [task: WeekRow];
 }>();
 
-const { t } = useTaskboltTranslation();
+const { t, shortDay } = useDayText();
 const week = useMyWeek();
 
 // The menu holds focus until it has closed, so the form waits for that.
@@ -107,9 +105,6 @@ function onMenuClosed(event: Event) {
   emit("log", logNext);
   logNext = null;
 }
-
-const heading = (day: string) =>
-  `${formatDay(day, week.locale(), { weekday: "short" })} ${Number(day.slice(8))}`;
 
 function tone(day: string): string {
   const total = week.dayTotal(day);

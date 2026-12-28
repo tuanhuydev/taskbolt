@@ -93,9 +93,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { Button } from "@/shared/components/ui/button";
-import { useApiClient, useTaskboltTranslation } from "@/shared/composables/useShellServices";
-import { earliestEditableDay, NoteDot, TaskTimeDialog, useToday } from "@/shared/domain-ui/time";
-import { formatDay } from "@/shared/lib/calendar-day";
+import { useApiClient } from "@/shared/composables/useShellServices";
+import { earliestEditableDay, NoteDot, TaskTimeDialog, useDayText, useToday } from "@/shared/domain-ui/time";
 import { formatMinutes } from "@/shared/lib/duration";
 import { getTaskTime } from "@/shared/services/time-entry.service";
 import type { Task } from "@/shared/types/task";
@@ -107,7 +106,7 @@ const SHOWN = 3;
 const props = defineProps<{ task: Task }>();
 
 const apiClient = useApiClient();
-const { t, i18n } = useTaskboltTranslation();
+const { t, dayName } = useDayText();
 const today = useToday();
 
 const time = ref<TaskTime | null>(null);
@@ -153,7 +152,4 @@ const shownEntries = computed(() =>
 /** Losing access doesn't stop anyone from removing their own time. */
 const canChange = ({ date }: TimeEntry) =>
   date >= earliestEditableDay(today.value) && date <= today.value;
-
-const dayName = (day: string) =>
-  formatDay(day, i18n?.language, { weekday: "short", day: "numeric", month: "short" });
 </script>

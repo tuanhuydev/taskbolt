@@ -64,7 +64,7 @@ features/
 ├── home/              # Home / dashboard
 ├── active-sprint/     # Active sprint view
 ├── backlogs/          # Task CRUD (most complex feature)
-├── timesheet/         # My week (its form and data live in shared/domain-ui/time)
+├── timesheet/         # My week and Team week (the form and data live in shared/domain-ui/time)
 ├── reports/           # Reporting views
 ├── configure/         # Config — nested routes for projects
 └── projects/          # Project detail (child of configure)
@@ -78,7 +78,7 @@ features/
 | `active-sprint` | `/:projectId?/active-sprint` | |
 | `backlogs` | `/:projectId?/backlogs` | `?task=<id>` pre-selects a task |
 | `task-link` | `/tasks/:taskId` | Resolves a bare task id, redirects into `backlogs` |
-| `timesheet` | `/:projectId?/timesheet` | `?week=<YYYY-MM-DD>` opens that day's week |
+| `timesheet` | `/:projectId?/timesheet` | `?week=<YYYY-MM-DD>` opens that day's week, `?tab=team` the project's team |
 | `reports` | `/:projectId?/reports` | |
 | `configure-home` | `/configure/:projectId?` | Parent layout; own `:projectId` semantics, not part of the shared prefix below |
 | `project-list` | `/configure/projects` | |

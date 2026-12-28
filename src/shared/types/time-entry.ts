@@ -44,6 +44,21 @@ export interface TaskTime {
   people?: PersonTime[];
 }
 
+/** `name` and `email` are null for someone who has since been removed. */
+export interface TeamMember {
+  userId: string;
+  name: string | null;
+  email: string | null;
+}
+
+export interface TeamTime {
+  project: { id: string; name: string };
+  /** Everyone added to the project, and anyone else who logged time on it. */
+  people: TeamMember[];
+  tasks: { id: string; title: string; state: LoggedTaskState }[];
+  entries: { userId: string; taskId: string; date: string; minutes: number }[];
+}
+
 export interface TimeEntryAccess {
   canLog: boolean;
   canViewTeam: boolean;

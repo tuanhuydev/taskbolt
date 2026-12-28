@@ -6,4 +6,5 @@ export { default as TaskPicker } from "./TaskPicker.vue";
 export { default as TaskTimeDialog } from "./TaskTimeDialog.vue";
 export { default as TimeDialog } from "./TimeDialog.vue";
 export { earliestEditableDay, provideMyWeek, useMyWeek, type WeekRow } from "./useMyWeek";
+export { useDayText } from "./useDayText";
 export { useToday } from "./useToday";

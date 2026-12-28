@@ -10,8 +10,8 @@ import {
   type Ref,
 } from "vue";
 import { useCurrentUser } from "@/shared/composables/useCurrentUser";
-import { useApiClient, useTaskboltTranslation, useToast } from "@/shared/composables/useShellServices";
-import { addDays, formatDay, mondayOf, weekDays } from "@/shared/lib/calendar-day";
+import { useApiClient, useToast } from "@/shared/composables/useShellServices";
+import { addDays, mondayOf, weekDays } from "@/shared/lib/calendar-day";
 import { formatMinutes, MINUTES_PER_DAY, parseDuration } from "@/shared/lib/duration";
 import {
   deleteTimeEntry,
@@ -25,6 +25,7 @@ import {
 } from "@/shared/services";
 import { TaskStatus, type Task } from "@/shared/types/task";
 import type { LoggedTask, TimeEntry } from "@/shared/types/time-entry";
+import { useDayText } from "./useDayText";
 
 /** Weeks before the current one that can still be changed; the API enforces it. */
 const EDITABLE_PAST_WEEKS = 4;
@@ -89,7 +90,7 @@ export function provideMyWeek(
   const apiClient = useApiClient();
   const toast = useToast();
   const { user } = useCurrentUser();
-  const { t, i18n } = useTaskboltTranslation();
+  const { t, locale, say, dayName } = useDayText();
 
   const entries = reactive(new Map<string, TimeEntry>());
   const tasks = reactive(new Map<string, LoggedTask>());
@@ -109,17 +110,6 @@ export function provideMyWeek(
   const earliestDay = computed(() => earliestEditableDay(today.value));
   const isCurrentWeek = computed(() => monday.value === currentMonday.value);
   const isLocked = computed(() => monday.value < earliestDay.value);
-
-  const locale = () => i18n?.language;
-  /** A translation with its {{values}} filled in. */
-  const say = (key: string, values: Record<string, string>) =>
-    Object.entries(values).reduce(
-      // A function, so a title containing $& is not read as a pattern.
-      (text, [name, value]) => text.replace(`{{${name}}}`, () => value),
-      t(key),
-    );
-  const dayName = (date: string) =>
-    formatDay(date, locale(), { weekday: "short", day: "numeric", month: "short" });
 
   // ------------------------------------------------------------- reading
   const entryOf = (taskId: string, date: string) => entries.get(cellKey(taskId, date)) ?? null;
