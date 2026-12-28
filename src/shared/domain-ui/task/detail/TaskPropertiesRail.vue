@@ -64,6 +64,10 @@
 
     <div class="h-px bg-border"></div>
 
+    <TaskTimeSection :task="task" />
+
+    <div class="h-px bg-border"></div>
+
     <div class="space-y-1">
       <span class="block text-xs font-medium text-muted-foreground">{{
         t("taskDetail.sprintLabel")
@@ -96,6 +100,7 @@ import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import { formatDate } from "@/shared/lib/date";
 import TaskItemPriority from "@/shared/components/ui/task-item/TaskItemPriority.vue";
 import TaskItemStatus from "@/shared/components/ui/task-item/TaskItemStatus.vue";
+import TaskTimeSection from "./TaskTimeSection.vue";
 import { AvatarInitials } from "@/shared/components/ui/avatar";
 
 const props = defineProps<{

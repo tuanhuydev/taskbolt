@@ -7,13 +7,14 @@
       </Button>
     </div>
     <div
-      class="hidden sm:grid grid-cols-[84px_1fr_130px_150px_64px] gap-3 px-5 py-2.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground border-b"
+      class="hidden sm:grid grid-cols-[84px_1fr_120px_130px_52px_68px] gap-3 px-5 py-2.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground border-b"
     >
       <span>{{ t("reports.tasksKey") }}</span>
       <span>{{ t("reports.tasksTask") }}</span>
       <span>{{ t("reports.tasksStatus") }}</span>
       <span>{{ t("reports.tasksAssignee") }}</span>
       <span class="text-right">{{ t("reports.tasksPoints") }}</span>
+      <span class="text-right">{{ t("reports.tasksTime") }}</span>
     </div>
     <p v-if="tasks.length === 0" class="px-5 py-6 text-sm text-muted-foreground">
       {{ t("reports.tasksEmpty") }}
@@ -21,7 +22,7 @@
     <div
       v-for="task in tasks"
       :key="task.key"
-      class="grid grid-cols-2 sm:grid-cols-[84px_1fr_130px_150px_64px] gap-2 sm:gap-3 items-center px-5 py-3 border-b last:border-b-0 hover:bg-slate-50 transition-colors"
+      class="grid grid-cols-2 sm:grid-cols-[84px_1fr_120px_130px_52px_68px] gap-2 sm:gap-3 items-center px-5 py-3 border-b last:border-b-0 hover:bg-slate-50 transition-colors"
     >
       <span class="font-mono text-xs font-medium text-muted-foreground">{{ task.key }}</span>
       <span class="text-sm font-medium text-foreground col-span-2 sm:col-span-1">{{ task.title }}</span>
@@ -43,7 +44,18 @@
         </span>
         <span class="text-sm text-foreground truncate">{{ task.assignee }}</span>
       </span>
-      <span class="text-right font-mono text-sm font-bold text-foreground">{{ task.points }}</span>
+      <span class="sm:text-right font-mono text-sm font-bold text-foreground">
+        {{ task.points }}
+        <span class="font-sans text-xs font-medium text-muted-foreground sm:hidden">
+          {{ t("reports.tasksPoints") }}
+        </span>
+      </span>
+      <span
+        class="whitespace-nowrap sm:text-right text-sm font-semibold"
+        :class="task.minutes ? 'text-foreground' : 'text-muted-foreground'"
+      >
+        {{ task.minutes ? formatMinutes(task.minutes) : "–" }}
+      </span>
     </div>
   </div>
 </template>
@@ -52,6 +64,7 @@
 import { useRouter } from "vue-router";
 import { useTaskboltTranslation } from "@/shared/composables/useShellServices";
 import { Button } from "@/shared/components/ui/button";
+import { formatMinutes } from "@/shared/lib/duration";
 import { TaskStatus } from "@/shared/types/task";
 
 const { t } = useTaskboltTranslation();
@@ -71,6 +84,8 @@ export interface ReportTaskRow {
   initials: string;
   avatarClass: string;
   points: number;
+  /** Logged on the task by anyone. */
+  minutes: number;
 }
 
 defineProps<{

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { ref } from "vue";
 import ReportsPage from "@/features/reports/ReportsPage.vue";
 import { ProjectContextKey } from "@/shared/composables/useProject";
-import { setupShellServices, teardownShellServices } from "../mocks/shell-services";
+import { taskboltTranslations } from "@/shared/i18n/translations";
+import { mockApiClient, mockI18n, setupShellServices, teardownShellServices } from "../mocks/shell-services";
 import { SprintStatus, type Sprint } from "@/shared/types/sprint";
 import { TaskStatus, TaskType, TaskPriority, type Task } from "@/shared/types/task";
 import type { ProjectMember } from "@/shared/types/member";
@@ -138,6 +139,88 @@ describe("ReportsPage", () => {
 
     expect(wrapper.text()).toContain("taskStatus.TODO");
     expect(wrapper.text()).toContain("taskStatus.DONE");
+  });
+
+  describe("logged time", () => {
+    const en = (key: string) =>
+      key
+        .replace("taskbolt:", "")
+        .split(".")
+        .reduce<any>((node, part) => node?.[part], taskboltTranslations.en) ?? key;
+    const people = [
+      { userId: "u1", name: "Sam Okafor", minutes: 180 },
+      { userId: "u2", name: null, minutes: 90 },
+    ];
+    const summary = {
+      totalMinutes: 270,
+      tasks: [
+        { taskId: "t-todo", minutes: 150 },
+        { taskId: "t-closed", minutes: 120 },
+      ],
+    };
+    const answer = (body: unknown, status = 200) =>
+      vi
+        .mocked(mockApiClient.request)
+        .mockImplementation((async () => new Response(JSON.stringify(body), { status })) as never);
+
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      mockI18n.t.mockImplementation(en);
+      getTasksMock.mockResolvedValue([
+        makeTask({ id: "t-todo", title: "Todo task" }),
+        makeTask({ id: "t-new", title: "Untouched task" }),
+        makeTask({ id: "t-closed", title: "Closed task", status: TaskStatus.CLOSED }),
+      ]);
+    });
+    afterEach(() => {
+      mockI18n.t.mockImplementation((key: string) => key);
+      vi.restoreAllMocks();
+    });
+
+    const open = async () => {
+      const wrapper = await mountComponent("proj-1");
+      await flushPromises();
+      return wrapper;
+    };
+
+    it("shows the sprint's total, with closed tasks named, and time per task", async () => {
+      answer(summary);
+      const wrapper = await open();
+      expect(vi.mocked(mockApiClient.request).mock.calls[0][0]).toContain(
+        "/time-entries/summary?projectId=proj-1&sprintId=sprint-1",
+      );
+      expect(wrapper.text()).toContain("Time logged4h 30m");
+      expect(wrapper.text()).toContain("Includes 2h on closed tasks");
+      const row = (title: string) =>
+        wrapper.findAll("div.grid").filter((node) => node.text().includes(title)).at(-1)!.text();
+      expect(row("Todo task")).toContain("2h 30m");
+      expect(row("Untouched task")).toMatch(/–$/);
+      expect(wrapper.text()).not.toContain("Time by person");
+    });
+
+    it("shows managers the time per person", async () => {
+      answer({ ...summary, people });
+      const wrapper = await open();
+      expect(wrapper.text()).toContain("Time by person");
+      expect(wrapper.findAll("li").map((node) => node.text())).toEqual([
+        "Sam Okafor3h",
+        "Removed user1h 30m",
+      ]);
+    });
+
+    it("keeps the report when the time doesn't load, and tries again", async () => {
+      answer({}, 500);
+      const wrapper = await open();
+      expect(wrapper.text()).toContain("Todo task");
+      expect(wrapper.text()).toContain("The time didn't load");
+      answer(summary);
+      await wrapper
+        .findAll("button")
+        .find((node) => node.text() === "Try again")!
+        .trigger("click");
+      await flushPromises();
+      expect(wrapper.text()).toContain("4h 30m");
+    });
   });
 
   it("shows the empty state when the project has no sprints", async () => {

@@ -76,7 +76,7 @@ const currentRouteName = computed(() => {
 
 // Configure has its own :projectId semantics (see ConfigureHomePage) and
 // isn't part of the shared project-scoped URL prefix, so it's excluded here.
-const PROJECT_SCOPED_ROUTES = new Set(["home", "active-sprint", "backlogs", "reports", "wiki"]);
+const PROJECT_SCOPED_ROUTES = new Set(["home", "active-sprint", "backlogs", "timesheet", "reports", "wiki"]);
 
 function handleNavigate(routeName: string): void {
   const params = PROJECT_SCOPED_ROUTES.has(routeName)

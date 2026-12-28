@@ -7,3 +7,4 @@ export * from './role.service';
 export * from './user.service';
 export * from './resource-grant.service';
 export * from './wiki.service';
+export * from './time-entry.service';
