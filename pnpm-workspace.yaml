@@ -12,3 +12,7 @@ ignoredBuiltDependencies:
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - core-js
+
+# Security fix for a version that parent packages pin below the patched release.
+overrides:
+  ws@>=8 <8.23.4: ^8.23.4
